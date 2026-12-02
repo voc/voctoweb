@@ -596,7 +596,7 @@ GEM
     websocket-driver (0.8.2)
       base64
       websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.2.0)
+    websocket-extensions (0.3.0)
     yajl-ruby (1.4.3)
     yard (0.9.45)
     yard-activesupport-concern (0.0.1)
