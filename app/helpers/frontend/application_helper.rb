@@ -2,6 +2,34 @@ module Frontend
   module ApplicationHelper
     require 'uri'
 
+    MARKDOWN_ALLOWED_TAGS = %w[
+      p br strong em b i u del s code pre blockquote
+      ul ol li a h1 h2 h3 h4 h5 h6 hr table thead tbody tr th td
+    ].freeze
+    MARKDOWN_ALLOWED_ATTRIBUTES = %w[href title].freeze
+
+    # Render a (possibly markdown formatted) description as sanitized HTML.
+    # Plain text keeps its line breaks, so existing descriptions render as
+    # they did with simple_format.
+    def markdown_description(text)
+      return ''.html_safe if text.blank?
+
+      html = markdown_renderer.render(text)
+      sanitize(html, tags: MARKDOWN_ALLOWED_TAGS, attributes: MARKDOWN_ALLOWED_ATTRIBUTES)
+    end
+
+    def markdown_renderer
+      @markdown_renderer ||= Redcarpet::Markdown.new(
+        Redcarpet::Render::HTML.new(hard_wrap: true),
+        autolink: true,
+        no_intra_emphasis: true,
+        strikethrough: true,
+        tables: true,
+        fenced_code_blocks: true,
+        lax_spacing: true
+      )
+    end
+
     def oembed_api_event_url(event)
       (public_oembed_url(url: event_url(slug: event.slug))).freeze
     end

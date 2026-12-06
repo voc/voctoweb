@@ -162,8 +162,8 @@
 
       - if @event.description.present?
         /%h3 About
-        %p.description
-          = simple_format @event.description
+        .description
+          = markdown_description @event.description
 
       %h3 Download
       .download

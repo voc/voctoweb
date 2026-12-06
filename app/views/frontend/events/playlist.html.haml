@@ -43,5 +43,5 @@
       %p.persons
         = render partial: 'frontend/shared/event_persons', locals: { persons: @playlist.lead_event.persons }
 
-      %p
-        = simple_format(@playlist.lead_event.description, class: :description)
+      .description
+        = markdown_description(@playlist.lead_event.description)
