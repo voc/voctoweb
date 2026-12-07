@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_06_20_215000) do
+ActiveRecord::Schema[7.2].define(version: 2026_09_08_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -112,6 +112,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_06_20_215000) do
     t.string "doi"
     t.string "notes"
     t.string "tags", default: [], null: false, array: true
+    t.jsonb "schedule", default: {}
     t.index ["conference_id"], name: "index_events_on_conference_id"
     t.index ["guid"], name: "index_events_on_guid"
     t.index ["metadata"], name: "index_events_on_metadata", using: :gin
@@ -122,12 +123,67 @@ ActiveRecord::Schema[7.2].define(version: 2026_06_20_215000) do
     t.index ["title"], name: "index_events_on_title"
   end
 
+  create_table "links", force: :cascade do |t|
+    t.string "linkable_type", null: false
+    t.bigint "linkable_id", null: false
+    t.string "url", null: false
+    t.string "name"
+    t.string "link_type"
+    t.string "service"
+    t.integer "order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["linkable_type", "linkable_id", "url"], name: "index_links_on_linkable_type_and_linkable_id_and_url", unique: true
+    t.index ["linkable_type", "linkable_id"], name: "index_links_on_linkable"
+  end
+
   create_table "news", id: :serial, force: :cascade do |t|
     t.string "title"
     t.text "body"
     t.date "date"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+  end
+
+  create_table "participations", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "person_id", null: false
+    t.integer "role", default: 0, null: false
+    t.integer "order"
+    t.string "url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "order"], name: "index_participations_on_event_id_and_order"
+    t.index ["event_id", "person_id"], name: "index_participations_on_event_id_and_person_id", unique: true
+    t.index ["event_id"], name: "index_participations_on_event_id"
+    t.index ["person_id"], name: "index_participations_on_person_id"
+  end
+
+  create_table "people", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "public_name"
+    t.string "email"
+    t.string "avatar_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "description"
+    t.string "uuid"
+    t.index ["name"], name: "index_people_on_name", unique: true
+    t.index ["public_name"], name: "index_people_on_public_name"
+    t.index ["uuid"], name: "index_people_on_uuid", unique: true
+  end
+
+  create_table "person_identifiers", force: :cascade do |t|
+    t.bigint "person_id", null: false
+    t.string "guid", null: false
+    t.string "source"
+    t.string "origin"
+    t.integer "order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guid", "source"], name: "index_person_identifiers_on_guid_and_source", unique: true
+    t.index ["guid"], name: "index_person_identifiers_on_guid"
+    t.index ["person_id"], name: "index_person_identifiers_on_person_id"
   end
 
   create_table "recording_views", id: :serial, force: :cascade do |t|
@@ -176,4 +232,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_06_20_215000) do
     t.text "content"
     t.index ["key", "kind"], name: "index_web_feeds_on_key_and_kind", unique: true
   end
+
+  add_foreign_key "participations", "events"
+  add_foreign_key "participations", "people"
+  add_foreign_key "person_identifiers", "people"
 end

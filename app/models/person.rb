@@ -3,6 +3,9 @@
 # Person model to represent speakers, authors, and other contributors
 class Person < ApplicationRecord
   validates :name, presence: true
+  validates :uuid, uniqueness: true
+
+  after_initialize :generate_uuid
 
   has_many :participations, dependent: :destroy
   has_many :events, through: :participations
@@ -10,6 +13,15 @@ class Person < ApplicationRecord
   has_many :links, as: :linkable, dependent: :destroy
   accepts_nested_attributes_for :person_identifiers, allow_destroy: true, reject_if: :all_blank
   accepts_nested_attributes_for :links, allow_destroy: true, reject_if: :all_blank
+
+  # Identifier used to represent this person in URLs, e.g. /admin/people/:guid
+  def main_identifier
+    person_identifiers.order(Arel.sql('"order" NULLS LAST'), :source, :guid).first
+  end
+
+  def to_param
+    main_identifier&.guid || id.to_s
+  end
 
   # Resolve a URL param that may be either an internal id or a person_identifier guid.
   def self.find_by_param!(param)
@@ -33,7 +45,11 @@ class Person < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[avatar_url created_at description email id name public_name updated_at]
+    %w[avatar_url created_at description email id name public_name updated_at uuid]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[events links participations person_identifiers]
   end
 
   # Find or create a person by name
@@ -46,5 +62,9 @@ class Person < ApplicationRecord
   # Convert a list of names to Person objects
   def self.from_names(names)
     Array(names).map { |name| find_or_create_by_name(name) }
+  end
+
+  def generate_uuid
+    self.uuid ||= SecureRandom.uuid
   end
 end
