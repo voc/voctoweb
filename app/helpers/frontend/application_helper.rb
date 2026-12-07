@@ -20,7 +20,7 @@ module Frontend
 
     def markdown_renderer
       @markdown_renderer ||= Redcarpet::Markdown.new(
-        Redcarpet::Render::HTML.new(hard_wrap: true),
+        Redcarpet::Render::HTML.new(hard_wrap: true, escape_html: true, safe_links_only: true),
         autolink: true,
         no_intra_emphasis: true,
         strikethrough: true,
@@ -28,6 +28,32 @@ module Frontend
         fenced_code_blocks: true,
         lax_spacing: true
       )
+    end
+
+    def event_video_json_ld(event)
+      metadata = {
+        '@context' => 'https://schema.org',
+        '@type' => 'VideoObject',
+        'name' => event.title.to_s,
+        'description' => event.short_description.to_s,
+        'thumbnailUrl' => event.poster_url.to_s,
+        'uploadDate' => event.release_date.to_s,
+        'duration' => "PT#{event.duration}S",
+        'publisher' => {
+          '@type' => 'Organization',
+          'name' => 'media.ccc.de',
+          'logo' => {
+            '@type' => 'ImageObject',
+            'url' => '/apple-touch-icon.png',
+            'width' => 180,
+            'height' => 180
+          }
+        },
+        'contentUrl' => event.preferred_recording.filename.to_s,
+        'embedUrl' => oembed_event_url(slug: event.slug)
+      }
+
+      ERB::Util.json_escape(metadata.to_json)
     end
 
     def oembed_api_event_url(event)

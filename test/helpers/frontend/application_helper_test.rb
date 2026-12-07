@@ -34,7 +34,7 @@ module Frontend
       assert_includes markdown_description('see https://media.ccc.de'), '<a href="https://media.ccc.de">'
     end
 
-    test 'markdown_description strips dangerous html' do
+    test 'markdown_description escapes raw html and removes unsafe links' do
       html = markdown_description(<<~MD)
         <script>alert(1)</script>
         [click](javascript:alert(1))
@@ -42,8 +42,9 @@ module Frontend
       MD
 
       assert_not_includes html, '<script'
-      assert_not_includes html, 'javascript:'
-      assert_not_includes html, 'onerror'
+      # Redcarpet leaves the rejected javascript: link as text.
+      assert_not_includes html, '<a '
+      assert_includes html, '&lt;img'
       assert_not_includes html, '<img'
       assert html.html_safe?
     end

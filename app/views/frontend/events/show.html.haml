@@ -21,28 +21,7 @@
   %link{rel: 'canonical', href: event_path(slug: @event.slug)}
   - if @event.preferred_recording
     %script{type: 'application/ld+json'}
-      :plain
-        {
-          "@context": "https://schema.org",
-          "@type": "VideoObject",
-          "name": "#{@event.title}",
-          "description": "#{@event.short_description}",
-          "thumbnailUrl": "#{@event.poster_url}",
-          "uploadDate": "#{@event.release_date}",
-          "duration": "PT#{@event.duration}S",
-          "publisher": {
-            "@type": "Organization",
-            "name": "media.ccc.de",
-              "logo": {
-              "@type": "ImageObject",
-              "url": "/apple-touch-icon.png",
-              "width": 180,
-              "height": 180
-            }
-          },
-          "contentUrl": "#{@event.preferred_recording.filename}",
-          "embedUrl": "#{oembed_event_url(slug: @event.slug)}"
-        }
+      != event_video_json_ld(@event)
   = render partial: 'frontend/shared/folder_feeds', locals: { conference: @conference }
   != "<link href='#{oembed_api_event_url(@event)}' rel='alternate' title='media.ccc.de oembed profile' type='application/json+oembed'>"
 
