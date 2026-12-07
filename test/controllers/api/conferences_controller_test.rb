@@ -12,6 +12,29 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     assert JSON.parse(response.body)
   end
 
+  test 'should find conference by acronym' do
+    create(:conference)
+    get 'index', format: :json, params: { api_key: @key.key, acronym: 'one' }
+    assert_response :success
+    assert_equal [@conference.id], JSON.parse(response.body).map { |c| c['id'] }
+  end
+
+  test 'should show full conference record' do
+    parent = create(:conference, acronym: 'congress')
+    organisation = create(:organisation, slug: 'ccc')
+    @conference.update!(parent: parent, organizers: [organisation], conference_type: 'Conference', languages: %w[de en])
+    get 'show', format: :json, params: { api_key: @key.key, id: @conference.id }
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal 'one', body['acronym']
+    assert_equal 'Conference', body['conference_type']
+    assert_equal %w[de en], body['languages']
+    assert_equal parent.id, body['parent_id']
+    assert_equal 'congress', body['parent_acronym']
+    assert_equal [organisation.id], body['organizer_ids']
+    assert_equal ['ccc'], body['organizer_slugs']
+  end
+
   test 'should update conference' do
     args = {
       conference: {
@@ -26,5 +49,60 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     @conference.reload
     assert_equal 'fake-logo', @conference.logo
     assert_equal 'fake-title', @conference.title
+  end
+
+  test 'should update conference metadata and organizers' do
+    organisation = create(:organisation)
+    args = {
+      conference: {
+        conference_type: 'Conference',
+        starts_at: '2026-12-27T10:00:00+01:00',
+        ends_at: '2026-12-30T18:00:00+01:00',
+        languages: %w[de en],
+        organizer_ids: [organisation.id]
+      },
+      api_key: @key.key,
+      id: @conference.id
+    }
+    patch 'update', format: :json, params: args
+    assert_response :success
+    @conference.reload
+    assert_equal 'Conference', @conference.conference_type
+    assert_equal %w[de en], @conference.languages
+    assert_equal [organisation], @conference.organizers
+  end
+
+  test 'should set parent and organizers by acronym and slug' do
+    parent = create(:conference, acronym: 'congress')
+    organisation = create(:organisation, slug: 'ccc')
+    patch 'update', format: :json, params: {
+      conference: { parent_acronym: 'congress', organizer_slugs: ['ccc'] }, api_key: @key.key, id: @conference.id
+    }
+    assert_response :success
+    @conference.reload
+    assert_equal parent, @conference.parent
+    assert_equal [organisation], @conference.organizers
+  end
+
+  test 'should reject unknown parent acronym' do
+    patch 'update', format: :json, params: { conference: { parent_acronym: 'nope' }, api_key: @key.key, id: @conference.id }
+    assert_response :unprocessable_entity
+  end
+
+  test 'should reject unknown conference type' do
+    patch 'update', format: :json, params: { conference: { conference_type: 'Party' }, api_key: @key.key, id: @conference.id }
+    assert_response :unprocessable_entity
+  end
+
+  test 'should clear fields with null' do
+    @conference.update!(languages: %w[de], organizers: [create(:organisation)], starts_at: Time.current)
+    patch 'update', format: :json, params: {
+      conference: { languages: nil, organizer_ids: nil, starts_at: nil }, api_key: @key.key, id: @conference.id
+    }, as: :json
+    assert_response :success
+    @conference.reload
+    assert_equal [], @conference.languages
+    assert_empty @conference.organizers
+    assert_nil @conference.starts_at
   end
 end

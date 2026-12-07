@@ -22,6 +22,8 @@ class Conference < ApplicationRecord
   has_many :events, -> { order(release_date: :desc, id: :desc) }, dependent: :destroy
   has_many :recordings, through: :events
   has_and_belongs_to_many :organizers, class_name: 'Organisation', join_table: 'conferences_organizers'
+  belongs_to :parent, class_name: 'Conference', optional: true
+  has_many :children, class_name: 'Conference', foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
 
   scope :with_events, -> {
     where('event_last_released_at IS NOT NULL')
@@ -55,6 +57,10 @@ class Conference < ApplicationRecord
   validates :slug, format: { with: %r{\A\w[\w-]*(?:/[\w-]+)*\z} }
   validate :schedule_url_valid
   validate :slug_reachable
+  validates :conference_type, inclusion: { in: TYPES.keys }, allow_blank: true
+  validate :languages_known
+  validate :parent_valid
+  validate :organizer_slugs_known
 
   has_attached_directory :images,
     via: :images_path,
@@ -90,7 +96,7 @@ class Conference < ApplicationRecord
 
   # keep this in sync with filters in app/admin/conference.rb
   def self.ransackable_attributes(*)
-    %w[acronym title conference_type starts_at ends_at slug recordings_path images_path updated_at]
+    %w[acronym title conference_type starts_at ends_at slug recordings_path images_path updated_at parent_id]
   end
 
   def set_defaults
@@ -187,7 +193,44 @@ class Conference < ApplicationRecord
     end
   end
 
+  def parent_acronym
+    parent&.acronym
+  end
+
+  def parent_acronym=(acronym)
+    @parent_acronym = acronym
+    self.parent = acronym.presence && Conference.find_by(acronym: acronym)
+  end
+
+  def organizer_slugs
+    organizers.map(&:slug)
+  end
+
+  def organizer_slugs=(slugs)
+    @organizer_slugs = Array(slugs).compact_blank
+    self.organizers = Organisation.where(slug: @organizer_slugs)
+  end
+
   private
+
+  def languages_known
+    return if Settings.languages.blank?
+
+    unknown = Array(languages) - Settings.languages
+    errors.add(:languages, "contains unknown languages: #{unknown.join(', ')}") if unknown.any?
+  end
+
+  def parent_valid
+    errors.add(:parent_acronym, "no conference with acronym #{@parent_acronym}") if @parent_acronym.present? && parent.nil?
+    errors.add(:parent, 'cannot be the conference itself') if parent_id.present? && parent_id == id
+  end
+
+  def organizer_slugs_known
+    return if @organizer_slugs.nil?
+
+    unknown = @organizer_slugs - organizers.map(&:slug)
+    errors.add(:organizer_slugs, "contains unknown organisations: #{unknown.join(', ')}") if unknown.any?
+  end
 
   def logo_exists?
     return if logo.blank?

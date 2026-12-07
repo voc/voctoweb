@@ -1,11 +1,13 @@
 ActiveAdmin.register Organisation do
   filter :name
+  filter :slug
   filter :wikidata_id
   filter :inception_date
 
   index do
     selectable_column
     column :name
+    column :slug
     column :url
     column :wikidata_id
     column :inception_date
@@ -16,10 +18,14 @@ ActiveAdmin.register Organisation do
   show do |o|
     attributes_table do
       row :name
+      row :slug
       row :url
       row :wikidata_id
       row :inception_date
       row :description
+      row :metadata do
+        pre JSON.pretty_generate(o.metadata)
+      end
       row :created_at
       row :updated_at
     end
@@ -34,6 +40,7 @@ ActiveAdmin.register Organisation do
   form do |f|
     f.inputs do
       f.input :name
+      f.input :slug, hint: 'Stable key used by the API and meta repo, e.g. ccc. Defaults to the parameterized name.'
       f.input :url
       f.input :wikidata_id, hint: 'Wikidata item ID (e.g. Q12345)'
       f.input :inception_date, as: :datepicker
@@ -44,7 +51,7 @@ ActiveAdmin.register Organisation do
 
   controller do
     def permitted_params
-      params.permit organisation: %i[name url wikidata_id inception_date description]
+      params.permit organisation: %i[name slug url wikidata_id inception_date description]
     end
   end
 end

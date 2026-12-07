@@ -30,6 +30,7 @@ ActiveAdmin.register Conference do
       row :acronym
       row :title
       row :conference_type
+      row :parent
       row :starts_at
       row :ends_at
       row :languages do |c|
@@ -77,6 +78,7 @@ ActiveAdmin.register Conference do
       f.input :acronym
       f.input :title
       f.input :conference_type, as: :select, collection: Conference::TYPES.keys
+      f.input :parent, collection: Conference.where.not(id: f.object.id).order(:acronym).pluck(:acronym, :id)
       f.input :starts_at, as: :datetime_picker
       f.input :ends_at, as: :datetime_picker
       f.input :languages, as: :check_boxes, collection: Settings.languages, label: 'Languages'
@@ -181,6 +183,7 @@ ActiveAdmin.register Conference do
                                   :subtitles,
                                   :custom_css,
                                   :conference_type,
+                                  :parent_id,
                                   :starts_at,
                                   :ends_at,
                                   languages: [],

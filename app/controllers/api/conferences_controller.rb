@@ -3,8 +3,10 @@ class Api::ConferencesController < ApiController
   before_action :set_conference, only: [:show, :edit, :update, :destroy]
 
   # GET /api/conferences.json
+  # GET /api/conferences.json?acronym=39c3
   def index
-    @conferences = Conference.all
+    @conferences = Conference.includes(:organizers, :parent)
+    @conferences = @conferences.where(acronym: params[:acronym]) if params[:acronym].present?
   end
 
   # GET /api/conferences/1.json
@@ -27,7 +29,7 @@ class Api::ConferencesController < ApiController
     respond_to do |format|
       if @conference.schedule_url && @conference.save
         @conference.url_changed!
-        format.json { render json: @conference, status: :created }
+        format.json { render :show, status: :created }
       else
         Rails.logger.info("JSON: failed to create conference: #{@conference.errors.inspect}")
         format.json { render json: @conference.errors.messages, status: :unprocessable_entity }
@@ -63,7 +65,16 @@ class Api::ConferencesController < ApiController
     @conference = Conference.find(params[:id])
   end
 
+  ARRAY_PARAMS = %i[languages organizer_ids organizer_slugs].freeze
+
   def conference_params
-    params.require(:conference).permit(:acronym, :schedule_url, :recordings_path, :images_path, :metadata, :slug, :aspect_ratio, :logo, :title)
+    permitted = params.require(:conference).permit(:acronym, :schedule_url, :recordings_path, :images_path, :metadata, :slug, :aspect_ratio, :logo, :title,
+                                                   :conference_type, :starts_at, :ends_at, :parent_id, :parent_acronym,
+                                                   languages: [], organizer_ids: [], organizer_slugs: [])
+    # permit drops explicit nulls for array params, treat them as "clear"
+    ARRAY_PARAMS.each do |key|
+      permitted[key] = [] if params[:conference].key?(key) && params[:conference][key].nil?
+    end
+    permitted
   end
 end

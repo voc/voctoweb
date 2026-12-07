@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120001) do
     t.string "link"
     t.string "logo"
     t.jsonb "metadata", default: {}
+    t.integer "parent_id"
     t.string "recordings_path"
     t.string "schedule_state", default: "not_present", null: false
     t.string "schedule_url"
@@ -81,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120001) do
     t.string "title"
     t.datetime "updated_at", precision: nil
     t.index ["acronym"], name: "index_conferences_on_acronym"
+    t.index ["parent_id"], name: "index_conferences_on_parent_id"
     t.index ["streaming"], name: "index_conferences_on_streaming", using: :gin
   end
 
@@ -145,11 +147,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120001) do
     t.datetime "created_at", null: false
     t.text "description"
     t.date "inception_date"
+    t.jsonb "metadata", default: {}, null: false
     t.string "name", null: false
+    t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.string "url"
     t.string "wikidata_id"
     t.index ["name"], name: "index_organisations_on_name", unique: true
+    t.index ["slug"], name: "index_organisations_on_slug", unique: true
     t.index ["wikidata_id"], name: "index_organisations_on_wikidata_id", unique: true, where: "(wikidata_id IS NOT NULL)"
   end
 
@@ -199,4 +204,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120001) do
     t.text "content"
     t.index ["key", "kind"], name: "index_web_feeds_on_key_and_kind", unique: true
   end
+
+  add_foreign_key "conferences", "conferences", column: "parent_id", on_delete: :nullify
 end
