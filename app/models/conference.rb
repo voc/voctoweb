@@ -224,7 +224,16 @@ class Conference < ApplicationRecord
 
   def parent_valid
     errors.add(:parent_acronym, "no conference with acronym #{@parent_acronym}") if @parent_acronym.present? && parent.nil?
-    errors.add(:parent, 'cannot be the conference itself') if parent_id.present? && parent_id == id
+
+    visited = Set[self]
+    ancestor = parent
+    while ancestor
+      unless visited.add?(ancestor)
+        errors.add(:parent, 'cannot create or belong to a cycle')
+        break
+      end
+      ancestor = ancestor.parent
+    end
   end
 
   def organizer_slugs_known

@@ -110,6 +110,19 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     assert_response :unprocessable_entity
   end
 
+  test 'should reject a cycle through conference ancestors' do
+    child = create(:conference, parent: @conference)
+    grandchild = create(:conference, parent: child)
+
+    patch 'update', format: :json, params: {
+      conference: { parent_id: grandchild.id }, api_key: @key.key, id: @conference.id
+    }
+
+    assert_response :unprocessable_entity
+    assert JSON.parse(response.body).key?('parent')
+    assert_nil @conference.reload.parent_id
+  end
+
   test 'should reject unknown conference type' do
     patch 'update', format: :json, params: { conference: { conference_type: 'Party' }, api_key: @key.key, id: @conference.id }
     assert_response :unprocessable_entity
