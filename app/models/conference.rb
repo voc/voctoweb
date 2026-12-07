@@ -90,7 +90,7 @@ class Conference < ApplicationRecord
 
   # keep this in sync with filters in app/admin/conference.rb
   def self.ransackable_attributes(*)
-    %w[acronym title slug recordings_path images_path updated_at]
+    %w[acronym title conference_type starts_at ends_at slug recordings_path images_path updated_at]
   end
 
   def set_defaults
