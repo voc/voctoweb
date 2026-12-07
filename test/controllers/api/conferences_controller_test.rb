@@ -97,6 +97,14 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     assert_equal [organisation], @conference.organizers
   end
 
+  test 'should discard blank entries in conference languages' do
+    @conference.update!(languages: ['', 'de'])
+    assert_equal ['de'], @conference.reload.languages
+
+    @conference.update!(languages: [''])
+    assert_empty @conference.reload.languages
+  end
+
   test 'should reject unknown parent acronym' do
     patch 'update', format: :json, params: { conference: { parent_acronym: 'nope' }, api_key: @key.key, id: @conference.id }
     assert_response :unprocessable_entity

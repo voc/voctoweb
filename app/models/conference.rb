@@ -25,6 +25,8 @@ class Conference < ApplicationRecord
   belongs_to :parent, class_name: 'Conference', optional: true
   has_many :children, class_name: 'Conference', foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
 
+  normalizes :languages, with: ->(languages) { languages.compact_blank }
+
   scope :with_events, -> {
     where('event_last_released_at IS NOT NULL')
   }
