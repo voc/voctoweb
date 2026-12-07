@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_20_215000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,26 +58,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_20_215000) do
   create_table "conferences", id: :serial, force: :cascade do |t|
     t.string "acronym"
     t.string "aspect_ratio"
+    t.string "conference_type"
     t.datetime "created_at", precision: nil
     t.text "custom_css"
     t.text "description"
     t.integer "downloaded_events_count", default: 0, null: false
+    t.datetime "ends_at"
     t.datetime "event_last_released_at", precision: nil
     t.string "global_event_notes"
     t.string "images_path"
+    t.string "languages", default: [], array: true
     t.string "link"
     t.string "logo"
     t.jsonb "metadata", default: {}
+    t.integer "parent_id"
     t.string "recordings_path"
     t.string "schedule_state", default: "not_present", null: false
     t.string "schedule_url"
     t.text "schedule_xml"
     t.string "slug", default: ""
+    t.datetime "starts_at"
     t.jsonb "streaming", default: {}
     t.string "title"
     t.datetime "updated_at", precision: nil
     t.index ["acronym"], name: "index_conferences_on_acronym"
+    t.index ["parent_id"], name: "index_conferences_on_parent_id"
     t.index ["streaming"], name: "index_conferences_on_streaming", using: :gin
+  end
+
+  create_table "conferences_organizers", id: false, force: :cascade do |t|
+    t.bigint "conference_id", null: false
+    t.bigint "organisation_id", null: false
+    t.index ["conference_id"], name: "index_conferences_organizers_on_conference_id"
+    t.index ["organisation_id"], name: "index_conferences_organizers_on_organisation_id"
   end
 
   create_table "event_view_counts", force: :cascade do |t|
@@ -130,6 +143,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_20_215000) do
     t.datetime "updated_at", precision: nil
   end
 
+  create_table "organisations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.date "inception_date"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.string "wikidata_id"
+    t.index ["name"], name: "index_organisations_on_name", unique: true
+    t.index ["slug"], name: "index_organisations_on_slug", unique: true
+    t.index ["wikidata_id"], name: "index_organisations_on_wikidata_id", unique: true, where: "(wikidata_id IS NOT NULL)"
+  end
+
   create_table "recording_views", id: :serial, force: :cascade do |t|
     t.datetime "created_at", precision: nil
     t.string "identifier", default: ""
@@ -176,4 +204,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_20_215000) do
     t.text "content"
     t.index ["key", "kind"], name: "index_web_feeds_on_key_and_kind", unique: true
   end
+
+  add_foreign_key "conferences", "conferences", column: "parent_id", on_delete: :nullify
 end
