@@ -7,6 +7,8 @@ gem 'rails', '~> 7.2.2'
 gem 'dotenv-rails'
 
 gem 'activeadmin'
+gem 'activeadmin_reorderable'
+gem 'acts_as_list'
 gem 'goldiloader'
 
 gem 'devise'

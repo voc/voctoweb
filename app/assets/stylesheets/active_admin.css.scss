@@ -21,6 +21,7 @@ $error-color: #932419 !default;
 // Active Admin's got SASS!
 @import "active_admin/mixins";
 @import "active_admin/base";
+@import "activeadmin_reorderable";
 
 // Overriding any non-variable SASS must be done after the fact.
 // For example, to change the default status-tag color:
