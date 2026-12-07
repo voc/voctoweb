@@ -27,8 +27,8 @@ class Api::ConferencesController < ApiController
     @conference = Conference.new(conference_params)
 
     respond_to do |format|
-      if @conference.schedule_url && @conference.save
-        @conference.url_changed!
+      if @conference.save
+        @conference.url_changed! if @conference.schedule_url.present?
         format.json { render :show, status: :created }
       else
         Rails.logger.info("JSON: failed to create conference: #{@conference.errors.inspect}")

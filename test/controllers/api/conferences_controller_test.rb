@@ -12,6 +12,19 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     assert JSON.parse(response.body)
   end
 
+  test 'should create conference without schedule url' do
+    assert_difference('Conference.count') do
+      post 'create', format: :json, params: {
+        conference: { acronym: 'congress', title: 'Chaos Communication Congress', slug: 'congress', conference_type: 'ConferenceSeries' },
+        api_key: @key.key
+      }
+    end
+    assert_response :created
+    conference = Conference.find_by!(acronym: 'congress')
+    assert conference.not_present?
+    assert_equal 'congress', JSON.parse(response.body)['acronym']
+  end
+
   test 'should find conference by acronym' do
     create(:conference)
     get 'index', format: :json, params: { api_key: @key.key, acronym: 'one' }
