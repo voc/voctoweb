@@ -5,15 +5,33 @@
     <div style="display:flex;gap:8px">
       <%= link_to '← Back', admin_conference_path(@conference),
             style: 'padding:7px 14px;border:1px solid #ccc;border-radius:3px;font-size:13px;text-decoration:none;color:#333;background:#f5f5f5' %>
-      <%= button_to 'Apply Import',
-            schedule_import_apply_admin_conference_path(@conference),
-            method: :post,
-            style: 'padding:7px 14px;background:#242424;color:#fff;border:none;border-radius:3px;font-size:13px;cursor:pointer',
-            data: { confirm: 'Apply all changes from the schedule? This will create/update persons and participations.' } %>
+      <% if @preview && !@importing %>
+        <%= button_tag 'Apply Import', type: 'submit', form: 'schedule_import_apply_form',
+              style: 'padding:7px 14px;background:#242424;color:#fff;border:none;border-radius:3px;font-size:13px;cursor:pointer',
+              data: { confirm: 'Apply changes from the schedule? This will create/update persons and participations, and update the checked events below.' } %>
+      <% elsif @preview %>
+        <%= button_tag 'Apply Import', type: 'button', disabled: true, title: 'An import is already running for this conference',
+              style: 'padding:7px 14px;background:#ccc;color:#666;border:none;border-radius:3px;font-size:13px;cursor:not-allowed' %>
+      <% end %>
     </div>
   </div>
 
+  <% if @conference.schedule_url.blank? %>
+    <div style="padding:12px 16px;margin-bottom:20px;border:1px solid #b07800;border-radius:4px;background:#fff8e6;color:#8a5f00">
+      ⚠ No schedule URL configured for this conference — nothing to preview.
+      <%= link_to 'Add one', edit_admin_conference_path(@conference), style: 'color:#38678b' %>.
+    </div>
+  <% end %>
+
+  <% if @importing %>
+    <div style="padding:12px 16px;margin-bottom:20px;border:1px solid #38678b;border-radius:4px;background:#eaf1f6;color:#1f4a63">
+      ⏳ An import is already running for this conference — apply is disabled until it finishes. Reload this page to check again.
+    </div>
+  <% end %>
+
   <%# ── Summary ──────────────────────────────────────────────────────────── %>
+  <% if @preview %>
+  <%= form_tag schedule_import_apply_admin_conference_path(@conference), method: :post, id: 'schedule_import_apply_form' do %>
   <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
     <% summary = [
       { count: @preview[:person_changes].count { |c| c.status == :create }, label: 'new persons',   color: '#1a7a1a' },
@@ -73,12 +91,7 @@
                   <% end %>
                 <% else %>
                   <% c.field_changes.each do |field, (old_val, new_val)| %>
-                    <div>
-                      <strong><%= field %>:</strong>
-                      <span style="color:#932419"><%= truncate(old_val.to_s.presence || '(empty)', length: 60) %></span>
-                      →
-                      <span style="color:#1a7a1a"><%= truncate(new_val.to_s, length: 60) %></span>
-                    </div>
+                    <div><strong><%= field %>:</strong> <%= inline_word_diff(old_val, new_val) %></div>
                   <% end %>
                 <% end %>
               </td>
@@ -129,17 +142,23 @@
       <table style="width:100%;border-collapse:collapse;font-size:13px">
         <thead>
           <tr style="background:#fafafa;border-bottom:1px solid #e0e0e0">
+            <th style="padding:8px 12px;width:28px"></th>
             <th style="padding:8px 12px;text-align:left">Event</th>
             <th style="padding:8px 12px;text-align:left">Field</th>
-            <th style="padding:8px 12px;text-align:left">Current</th>
-            <th style="padding:8px 12px;text-align:left">New</th>
+            <th style="padding:8px 12px;text-align:left">Change</th>
           </tr>
         </thead>
         <tbody>
           <% @preview[:event_changes].each do |c| %>
+            <% rows = c.field_changes.size %>
             <% first = true %>
             <% c.field_changes.each do |field, (old_val, new_val)| %>
               <tr style="border-bottom:1px solid #f0f0f0">
+                <% if first %>
+                  <td style="padding:8px 12px;vertical-align:top" rowspan="<%= rows %>">
+                    <%= check_box_tag 'event_ids[]', c.event.id, true, id: "event_ids_#{c.event.id}", style: 'cursor:pointer' %>
+                  </td>
+                <% end %>
                 <td style="padding:8px 12px">
                   <% if first %>
                     <%= link_to c.event.slug, admin_event_path(c.event), style: 'color:#38678b' %>
@@ -147,8 +166,7 @@
                   <% end %>
                 </td>
                 <td style="padding:8px 12px;font-weight:600;color:#555"><%= field %></td>
-                <td style="padding:8px 12px;color:#932419;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= truncate(old_val.to_s, length: 80) %></td>
-                <td style="padding:8px 12px;color:#1a7a1a;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= truncate(new_val.to_s, length: 80) %></td>
+                <td style="padding:8px 12px;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= inline_word_diff(old_val, new_val, context: 30) %></td>
               </tr>
             <% end %>
           <% end %>
@@ -161,6 +179,8 @@
     <div style="padding:24px;text-align:center;color:#666;border:1px solid #e0e0e0;border-radius:4px">
       No changes detected — the database is already in sync with the schedule.
     </div>
+  <% end %>
+  <% end %>
   <% end %>
 
 </div>

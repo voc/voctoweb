@@ -133,17 +133,26 @@ ActiveAdmin.register Conference do
 
   member_action :schedule_import_preview, method: :get do
     @conference = Conference.find(params[:id])
-    @preview    = ScheduleImportPreview.new(@conference).run
+    @importing  = @conference.schedule_importing?
+    @preview    = @conference.schedule_url.present? ? ScheduleImportPreview.new(@conference).run : nil
     render 'schedule_import_preview', layout: 'active_admin'
   end
 
   member_action :schedule_import_apply, method: :post do
-    conference  = Conference.find(params[:id])
-    event_ids   = conference.event_ids
-    PersonImportWorker.perform_async(conference.id)
-    EventUpdateWorker.perform_async(event_ids) if event_ids.any?
-    redirect_to admin_conference_path(conference),
-                notice: "Import queued — persons, participations and event metadata will be updated in the background."
+    conference = Conference.find(params[:id])
+    if conference.schedule_importing?
+      redirect_to schedule_import_preview_admin_conference_path(conference),
+                  alert: 'An import for this conference is already running.'
+      next
+    end
+
+    event_ids = Array(params[:event_ids]).map(&:to_i)
+    ScheduleApplyWorker.perform_async(conference.id, event_ids)
+
+    notice = "Import queued — persons and participations will be updated"
+    notice += ", and #{event_ids.size} event(s) will have their metadata updated" if event_ids.any?
+    notice += " in the background."
+    redirect_to admin_conference_path(conference), notice: notice
   end
 
   member_action :schedule_status, method: :get do
