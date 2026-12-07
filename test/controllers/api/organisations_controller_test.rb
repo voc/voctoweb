@@ -9,7 +9,10 @@ class Api::OrganisationsControllerTest < ActionController::TestCase
   test 'should list organisations' do
     get 'index', format: :json, params: { api_key: @key.key }
     assert_response :success
-    assert_equal ['Chaos Computer Club'], JSON.parse(response.body).map { |o| o['name'] }
+    organisations = JSON.parse(response.body)
+    assert_equal ['Chaos Computer Club'], organisations.map { |o| o['name'] }
+    assert_equal @organisation.url, organisations.first.fetch('url')
+    assert_equal api_organisation_url(@organisation, format: :json), organisations.first.fetch('api_url')
   end
 
   test 'should find organisation by wikidata id' do
