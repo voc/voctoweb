@@ -32,6 +32,23 @@ class Api::ConferencesControllerTest < ActionController::TestCase
     assert_equal [@conference.id], JSON.parse(response.body).map { |c| c['id'] }
   end
 
+  test 'should show conference by acronym' do
+    get 'show', format: :json, params: { api_key: @key.key, id: 'one' }
+    assert_response :success
+    assert_equal @conference.id, JSON.parse(response.body)['id']
+  end
+
+  test 'should not resolve acronym starting with digits as id' do
+    get 'show', format: :json, params: { api_key: @key.key, id: "#{@conference.id}c3" }
+    assert_response :not_found
+  end
+
+  test 'should update conference by acronym' do
+    patch 'update', format: :json, params: { api_key: @key.key, id: 'one', conference: { title: 'by acronym' } }
+    assert_response :success
+    assert_equal 'by acronym', @conference.reload.title
+  end
+
   test 'should show full conference record' do
     parent = create(:conference, acronym: 'congress')
     organisation = create(:organisation, slug: 'ccc')

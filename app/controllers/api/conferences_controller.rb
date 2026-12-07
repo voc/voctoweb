@@ -10,6 +10,7 @@ class Api::ConferencesController < ApiController
   end
 
   # GET /api/conferences/1.json
+  # GET /api/conferences/39c3.json
   def show
   end
 
@@ -61,8 +62,13 @@ class Api::ConferencesController < ApiController
   private
 
   # Use callbacks to share common setup or constraints between actions.
+  # Numeric ids look up by id, anything else by acronym (same as the public API).
   def set_conference
-    @conference = Conference.find(params[:id])
+    @conference = if params[:id] =~ /\A[0-9]+\z/
+                    Conference.find(params[:id])
+                  else
+                    Conference.find_by!(acronym: params[:id])
+                  end
   end
 
   ARRAY_PARAMS = %i[languages organizer_ids organizer_slugs].freeze
