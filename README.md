@@ -320,6 +320,23 @@ Backend-Login:
   Password: media123
 ```
 
+### Staging Environment
+
+The staging instance runs at <https://media.test.c3voc.de> (host `app.media.test.c3voc.de`) and is deployed with Capistrano by the `Deploy staging` GitHub Action (`.github/workflows/deploy.yml`).
+
+Pushing to a branch alone does **not** deploy anything, not even to the `staging` branch. That push only runs the tests and builds the `ghcr.io/voc/voctoweb:dev` container image. Staging is deployed in one of two ways:
+
+* **Label a pull request with `deploy`.** After the tests pass, the PR's head branch is deployed. The label is then removed from all other open PRs, so it always marks the PR that is currently on staging.
+* **Run the workflow manually** with any branch as `ref`, from the Actions tab or with:
+
+  ```
+  gh workflow run deploy.yml -R voc/voctoweb -f ref=<branch>
+  ```
+
+  If an open PR exists for that branch, it gets the `deploy` label.
+
+Staging holds one branch at a time, so check which PR has the `deploy` label before you replace what's on it.
+
 ### Production Deployment Notes
 
 Copy and edit the configuration file `config/settings.yml.template` to `config/settings.yml`.
