@@ -29,13 +29,9 @@ ENV BUNDLE_FORCE_RUBY_PLATFORM=1
 ENV MAKEFLAGS="-j$(nproc)"
 COPY Gemfile Gemfile.lock /voctoweb/
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
-# cargo and clang-dev build the commonmarker Rust extension, which needs a
-# dynamically linked C runtime on musl (-crt-static)
 RUN set -eux; \
 	apk add curl; \
 	apk add --no-cache --virtual .build-deps \
-		cargo \
-		clang-dev \
 		g++ \
 		git \
 		gcc \
@@ -52,7 +48,7 @@ RUN set -eux; \
 	\
   bundle config set --local with development \
 	gem install -v 2.5.20 bundler; \
-	RUSTFLAGS='-C target-feature=-crt-static' bundle install --jobs=$(nproc); \
+	bundle install --jobs=$(nproc); \
 	rm -r ~/.bundle; \
 	\
 	runDeps="$( \
