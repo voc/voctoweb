@@ -8,26 +8,20 @@ module Frontend
     ].freeze
     MARKDOWN_ALLOWED_ATTRIBUTES = %w[href title].freeze
 
+    # GitHub Flavored Markdown, with raw HTML escaped instead of rendered.
+    # hardbreaks keeps single line breaks, so plain text descriptions render
+    # as they did with simple_format.
+    MARKDOWN_OPTIONS = {
+      render: { hardbreaks: true, escape: true },
+      extension: { autolink: true, strikethrough: true, table: true, tagfilter: true }
+    }.freeze
+
     # Render a (possibly markdown formatted) description as sanitized HTML.
-    # Plain text keeps its line breaks, so existing descriptions render as
-    # they did with simple_format.
     def markdown_description(text)
       return ''.html_safe if text.blank?
 
-      html = markdown_renderer.render(text)
+      html = Commonmarker.to_html(text.to_s.encode(Encoding::UTF_8), options: MARKDOWN_OPTIONS)
       sanitize(html, tags: MARKDOWN_ALLOWED_TAGS, attributes: MARKDOWN_ALLOWED_ATTRIBUTES)
-    end
-
-    def markdown_renderer
-      @markdown_renderer ||= Redcarpet::Markdown.new(
-        Redcarpet::Render::HTML.new(hard_wrap: true, escape_html: true, safe_links_only: true),
-        autolink: true,
-        no_intra_emphasis: true,
-        strikethrough: true,
-        tables: true,
-        fenced_code_blocks: true,
-        lax_spacing: true
-      )
     end
 
     def event_video_json_ld(event)
