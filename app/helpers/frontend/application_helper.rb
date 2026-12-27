@@ -39,6 +39,10 @@ module Frontend
         'thumbnailUrl' => event.poster_url.to_s,
         'uploadDate' => event.release_date.to_s,
         'duration' => "PT#{event.duration}S",
+        'recordedAt' => {
+          '@type' => 'Event',
+          'name' => event.conference.title.to_s
+        },
         'publisher' => {
           '@type' => 'Organization',
           'name' => 'media.ccc.de',
@@ -52,6 +56,7 @@ module Frontend
         'contentUrl' => event.preferred_recording.filename.to_s,
         'embedUrl' => oembed_event_url(slug: event.slug)
       }
+      metadata['author'] = event.persons.map { |person| { 'name' => person } } if event.persons.present?
 
       ERB::Util.json_escape(metadata.to_json)
     end
