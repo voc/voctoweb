@@ -63,6 +63,7 @@ class MejsPlayer {
    *  - deep links
    *  - view counting
    *  - a fix for a bug in mejs that causes the player to resize incorrectly exiting fullscreen
+   *  - media session metadata
    * @param player the MediaElement player object
    * @param media the MediaElement media object
    * @param node the underlying video/audio node
@@ -75,6 +76,23 @@ class MejsPlayer {
     MejsPlayer.countViews(media, node);
     MejsPlayer.fixFullscreenExitResize();
     MejsPlayer.hideIdleCursor(player);
+    MejsPlayer.setupMediaSession();
+  }
+
+  /**
+   * Set the MediaSession metadata so OS media controls such as MPRIS can show some nicer info than only the page title
+   */
+  static setupMediaSession() {
+    const jsonLd = document.querySelector('script[type="application/ld+json"]');
+    if (!jsonLd || !('mediaSession' in navigator)) { return; }
+
+    const metadata = JSON.parse(jsonLd.textContent);
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: metadata.name,
+      artist: (metadata.author || []).map(function (author) { return author.name; }).join(', '),
+      album: metadata.recordedAt.name,
+      artwork: metadata.thumbnailUrl ? [{ src: metadata.thumbnailUrl }] : []
+    });
   }
 
   /**
