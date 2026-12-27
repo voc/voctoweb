@@ -67,15 +67,19 @@ module FeedRecordingSelection
     end
   end
 
-  # Selects preferred video recording based on MIME type preference order
+  # Selects preferred video recording based on MIME type preference order,
+  # in the original language and with the highest resolution
   # Used by legacy feed workers and RDF generator
   def preferred_recording(order: MimeType::PREFERRED_VIDEO)
     video_recordings = recordings.html5.video
     return if video_recordings.empty?
 
-    seen = Hash[video_recordings.map { |r| [r.mime_type, r] }]
-    order.each { |mt| return seen[mt] if seen.key?(mt) }
-    seen.first[1]
+    mime_types = video_recordings.map(&:mime_type)
+    mime_type = order.find { |mt| mime_types.include?(mt) } || mime_types.first
+
+    video_recordings
+      .select { |r| r.mime_type == mime_type && r.languages.include?(original_language) }
+      .max_by(&:number_of_pixels)
   end
 
   # Selects preferred audio recording in original language
