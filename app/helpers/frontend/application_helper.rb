@@ -58,7 +58,9 @@ module Frontend
 
     def event_discord_component_embed_json(event)
       url = event_url(slug: event.slug)
-      content = "## [#{markdown_escape(event.title)}](#{url})"
+      # No escaping in the title because discord doesn't really parse the escaping parts in links
+      # escaping results in titles looking more broken only, not less. Works fine in persons though.
+      content = "## [#{event.title}](#{url})"
       content += "\n#{markdown_escape(event.persons.join(', '))}" if event.persons.present?
       content += "\n\n#{event.short_description}"
 
@@ -101,7 +103,7 @@ module Frontend
     end
 
     def markdown_escape(text)
-      text.to_s.gsub(/[\\`*_~|\[\]()<>#]/) { |char| "\\#{char}" }
+      text.to_s.gsub(/[\\`*_~|\[\]<>#]/) { |char| "\\#{char}" }
     end
 
     def oembed_api_event_url(event)
