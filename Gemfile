@@ -46,7 +46,7 @@ group :development do
 end
 
 gem 'haml'
-gem 'redcarpet'
+gem 'commonmarker'
 gem 'rss'
 
 # kaminari must be listed before elasticsearch and api-pagination
