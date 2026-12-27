@@ -1,6 +1,9 @@
 <!-- Mediaelement Player -->
 
 %audio.audio{controls: 'controls', 'data-id' => event.id, poster: event.poster_url, width: width, height: height, preload: 'metadata' }
+  :javascript
+    document.currentScript.parentNode.preload = 'none';
+
   - event.audio_recordings.each do |recording|
     %source{type: recording.mime_type, src: h(recording.url), data: { lang: recording.language }, title: recording.label}
 
