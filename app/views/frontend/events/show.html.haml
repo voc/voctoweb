@@ -28,9 +28,6 @@
   - @event.persons.each do |speaker|
     %meta{property: 'author', content: speaker}
   %link{rel: 'canonical', href: event_path(slug: @event.slug)}
-  - if (json_ld = event_json_ld(@event))
-    %script{type: 'application/ld+json'}
-      != json_ld
   %script{id: 'discord:component-embed', type: 'application/json'}
     != event_discord_component_embed_json(@event)
   = render partial: 'frontend/shared/folder_feeds', locals: { conference: @conference }
@@ -44,6 +41,11 @@
 
 - content_for :description do
   %meta{name: 'description', content: @event.short_description}
+
+-# in the body because turbolinks never removes old scripts from the head
+- if (json_ld = event_json_ld(@event))
+  %script{type: 'application/ld+json'}
+    != json_ld
 
 - cache([@event.conference, @event, @player, current_admin_user]) do
   %main
