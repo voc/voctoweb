@@ -96,11 +96,6 @@ module Frontend
       yield parts.map!(&:freeze), current.freeze
     end
 
-    # TODO which video to prefer?
-    def opengraph_video(recordings)
-      recordings.first.try(:url)
-    end
-
     def keywords
       if @event&.tags
         [@event.tags, I18n.t('custom.header.keywords')].join(', ')
