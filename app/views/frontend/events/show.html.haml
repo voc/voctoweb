@@ -9,16 +9,16 @@
   %meta{property: 'og:type', content: 'video.other'}
   %meta{property: 'og:url', content: event_url(slug: @event.slug)}
   %meta{property: 'og:image', content: @event.poster_url}
-  %meta{property: 'og:video', content: oembed_event_url(slug: @event.slug)}
-  %meta{property: 'og:video:type', content: 'text/html'}
-  %meta{property: 'og:video:width', content: '854'}
-  %meta{property: 'og:video:height', content: '480'}
   -# TODO which video to prefer?
   - video = @event.videos_sorted_by_language.first
   %meta{property: 'og:video', content: video&.url}
   %meta{property: 'og:video:type', content: video&.mime_type}
   %meta{property: 'og:video:width', content: video&.width}
   %meta{property: 'og:video:height', content: video&.height}
+  %meta{property: 'og:video', content: oembed_event_url(slug: @event.slug)}
+  %meta{property: 'og:video:type', content: 'text/html'}
+  %meta{property: 'og:video:width', content: '854'}
+  %meta{property: 'og:video:height', content: '480'}
   %meta{property: 'og:video:release_date', content: @event.release_date}
   %meta{property: 'og:description', content: @event.short_description}
   %meta{property: 'twitter:card', content: 'player'}
