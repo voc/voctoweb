@@ -70,6 +70,7 @@ class MejsPlayer {
   static init(player, media, node) {
     window.player = player;
     window.mediaElement = media;
+    node.preload = 'metadata';
     MejsPlayer.wireDeepLinks(player, media, node, node.mejsDefaultLang);
     MejsPlayer.countViews(media, node);
     MejsPlayer.fixFullscreenExitResize();
