@@ -7,7 +7,7 @@
 - content_for :head do
   %meta{property: 'og:title', content: @event.title}
   %meta{property: 'og:type', content: 'video.other'}
-  %meta{property: 'og:url', content: event_path(slug: @event.slug)}
+  %meta{property: 'og:url', content: event_url(slug: @event.slug)}
   %meta{property: 'og:image', content: @event.poster_url}
   %meta{property: 'og:video', content: opengraph_video(@event.videos_sorted_by_language)}
   %meta{property: 'og:video:release_date', content: @event.release_date}
