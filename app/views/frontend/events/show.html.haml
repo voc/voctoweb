@@ -31,6 +31,8 @@
   - if @event.preferred_recording
     %script{type: 'application/ld+json'}
       != event_video_json_ld(@event)
+  %script{id: 'discord:component-embed', type: 'application/json'}
+    != event_discord_component_embed_json(@event)
   = render partial: 'frontend/shared/folder_feeds', locals: { conference: @conference }
   != "<link href='#{oembed_api_event_url(@event)}' rel='alternate' title='media.ccc.de oembed profile' type='application/json+oembed'>"
 
