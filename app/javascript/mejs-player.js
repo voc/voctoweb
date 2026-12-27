@@ -197,4 +197,9 @@ class MejsPlayer {
   }
 }
 
+// The media session survives turbolinks visits, so clear it before the next page is shown
+document.addEventListener('turbolinks:before-render', function () {
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; }
+});
+
 window.MejsPlayer = MejsPlayer;
