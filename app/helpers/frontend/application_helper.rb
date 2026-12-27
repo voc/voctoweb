@@ -56,6 +56,54 @@ module Frontend
       ERB::Util.json_escape(metadata.to_json)
     end
 
+    def event_discord_component_embed_json(event)
+      url = event_url(slug: event.slug)
+      content = "## [#{markdown_escape(event.title)}](#{url})"
+      content += "\n#{markdown_escape(event.persons.join(', '))}" if event.persons.present?
+      content += "\n\n#{event.short_description}"
+
+      embed = {
+        'component' => {
+          'type' => 17,
+          'components' => [
+            {
+              'type' => 9,
+              'components' => [
+                {
+                  'type' => 10,
+                  'content' => content
+                }
+              ],
+              'accessory' => {
+                'type' => 11,
+                'media' => {
+                  'url' => (event.poster_url || event.thumb_url).to_s
+                },
+                'description' => "Preview image for #{event.title}"
+              }
+            },
+            {
+              'type' => 1,
+              'components' => [
+                {
+                  'type' => 2,
+                  'style' => 5,
+                  'label' => 'Watch on media.ccc.de',
+                  'url' => url
+                }
+              ]
+            }
+          ]
+        }
+      }
+
+      ERB::Util.json_escape(embed.to_json)
+    end
+
+    def markdown_escape(text)
+      text.to_s.gsub(/[\\`*_~|\[\]()<>#]/) { |char| "\\#{char}" }
+    end
+
     def oembed_api_event_url(event)
       (public_oembed_url(url: event_url(slug: event.slug))).freeze
     end
