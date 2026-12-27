@@ -28,9 +28,9 @@
   - @event.persons.each do |speaker|
     %meta{property: 'author', content: speaker}
   %link{rel: 'canonical', href: event_path(slug: @event.slug)}
-  - if @event.preferred_recording
+  - if (json_ld = event_json_ld(@event))
     %script{type: 'application/ld+json'}
-      != event_video_json_ld(@event)
+      != json_ld
   %script{id: 'discord:component-embed', type: 'application/json'}
     != event_discord_component_embed_json(@event)
   = render partial: 'frontend/shared/folder_feeds', locals: { conference: @conference }

@@ -30,10 +30,23 @@ module Frontend
       )
     end
 
-    def event_video_json_ld(event)
+    def event_json_ld(event)
+      # same order as the players in events/show
+      if event.recordings.video.present?
+        type = 'VideoObject'
+        recording = event.preferred_recording
+      elsif event.relive_present?
+        return
+      elsif event.recordings.audio.present?
+        type = 'AudioObject'
+        recording = event.audio_recordings.first
+      else
+        return
+      end
+
       metadata = {
         '@context' => 'https://schema.org',
-        '@type' => 'VideoObject',
+        '@type' => type,
         'name' => event.title.to_s,
         'description' => event.short_description.to_s,
         'thumbnailUrl' => event.poster_url.to_s,
@@ -52,10 +65,10 @@ module Frontend
             'width' => 180,
             'height' => 180
           }
-        },
-        'contentUrl' => event.preferred_recording.filename.to_s,
-        'embedUrl' => oembed_event_url(slug: event.slug)
+        }
       }
+      metadata['contentUrl'] = recording.url if recording
+      metadata['embedUrl'] = oembed_event_url(slug: event.slug) if type == 'VideoObject'
       metadata['author'] = event.persons.map { |person| { 'name' => person } } if event.persons.present?
 
       ERB::Util.json_escape(metadata.to_json)
