@@ -41,6 +41,7 @@ class PersonImportWorker
     person = find_person(attrs) || Person.new(name: attrs[:name])
 
     updates = attrs.slice(:public_name, :avatar_url, :description).compact_blank
+    updates = updates.select { |field, _| person[field].blank? } if person.managed?
     person.assign_attributes(updates)
     person.save!
 

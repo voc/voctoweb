@@ -36,6 +36,16 @@ ActiveAdmin.register Person do
       end
     end
 
+    if p.person_accesses.any?
+      panel 'Managed by' do
+        table_for p.person_accesses.includes(:user) do
+          column(:user) { |access| link_to access.user.display_name, admin_user_path(access.user) }
+          column(:state) { |access| status_tag access.state }
+          column :granted_via
+        end
+      end
+    end
+
     panel 'Identifiers' do
       reorderable_table_for p.person_identifiers do
         column :guid

@@ -11,4 +11,7 @@
   %a.inverted{href: '/about.html#privacy'} Privacy
   ––
   %a.inverted{href: '//c3voc.de/'} c3voc
+  - if ENV['SPEAKER_LOGIN'] == 'true'
+    ––
+    %a.inverted{href: login_path} Speaker login
   %a.inverted.pull-right{href: "//forgejo.c3voc.de/voc/voctoweb/commit/#{APP_REVISION}"}= APP_REVISION

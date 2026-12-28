@@ -1,0 +1,22 @@
+- content_for :title, current_user ? 'Add a login' : 'Speaker login'
+%main.container-fluid
+  %h1= current_user ? 'Add another login' : 'Speaker login'
+  = render 'frontend/accounts/flash'
+  %p.lead Log in to take care of your speaker profile.
+  .row
+    .col-md-5
+      %h2 Fediverse
+      = form_tag login_fediverse_path, data: { turbolinks: false } do
+        .form-group
+          = label_tag :handle, 'Your handle'
+          = text_field_tag :handle, nil, class: 'form-control', placeholder: '@alice@chaos.social', required: true, autocapitalize: 'none', autocomplete: 'username', spellcheck: false
+          %p.help-block You confirm the login on your own server. We only read your username and name there.
+        = submit_tag 'Continue with the Fediverse', class: 'btn btn-primary'
+    .col-md-5
+      %h2 Email
+      = form_tag login_email_path do
+        .form-group
+          = label_tag :email, 'Your email address'
+          = email_field_tag :email, nil, class: 'form-control', placeholder: 'alice@example.org', required: true, autocomplete: 'email'
+          %p.help-block We send you a link to log in, there is no password. Use the address from your talk submission if you can.
+        = submit_tag 'Send login link', class: 'btn btn-primary'

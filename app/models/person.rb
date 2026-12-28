@@ -11,6 +11,7 @@ class Person < ApplicationRecord
   has_many :events, through: :participations
   has_many :person_identifiers, dependent: :destroy
   has_many :links, as: :linkable, dependent: :destroy
+  has_many :person_accesses, dependent: :destroy
   accepts_nested_attributes_for :person_identifiers, allow_destroy: true, reject_if: :all_blank
   accepts_nested_attributes_for :links, allow_destroy: true, reject_if: :all_blank
 
@@ -30,6 +31,11 @@ class Person < ApplicationRecord
     joins(:person_identifiers).find_by!(person_identifiers: { guid: param })
   end
 
+  # Somebody takes care of the profile, imports must not overwrite it anymore
+  def managed?
+    person_accesses.any?(&:granted?)
+  end
+
   # Other people with the same name, who may or may not be the same person
   def namesakes
     Person.where(name: name).where.not(id: id)
@@ -45,6 +51,12 @@ class Person < ApplicationRecord
       participations.each do |p|
         p.update!(person_id: target.id) unless target.participations.exists?(event_id: p.event_id)
       end
+      person_accesses.each do |access|
+        existing = target.person_accesses.find_by(user_id: access.user_id)
+        next access.update!(person: target) unless existing
+
+        existing.grant!(access.granted_via) if access.granted? && !existing.granted?
+      end
       links.each do |link|
         link.update!(linkable: target) unless target.links.exists?(url: link.url)
       end
@@ -59,7 +71,7 @@ class Person < ApplicationRecord
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[events links participations person_identifiers]
+    %w[events links participations person_accesses person_identifiers]
   end
 
   # Find or create a person by name

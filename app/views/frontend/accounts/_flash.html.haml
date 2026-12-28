@@ -1,0 +1,4 @@
+- if flash[:notice]
+  .alert.alert-success{role: 'status'}= flash[:notice]
+- if flash[:alert]
+  .alert.alert-danger{role: 'alert'}= flash[:alert]

@@ -706,7 +706,6 @@ DEPENDENCIES
   search_object_graphql
   sidekiq
   solargraph
-  webfinger
   yajl-ruby
 
 BUNDLED WITH

@@ -1,0 +1,10 @@
+- content_for :title, 'Speaker login'
+%main.container-fluid
+  %h1 Speaker login
+  - if current_user
+    %p.lead Add #{@email} to your account (#{current_user.display_name})?
+  - else
+    %p.lead Log in as #{@email}?
+  = form_tag login_confirm_path do
+    = hidden_field_tag :token, @token, id: nil
+    = submit_tag current_user ? 'Add login' : 'Log in', class: 'btn btn-primary'

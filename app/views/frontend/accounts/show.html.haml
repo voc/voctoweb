@@ -1,0 +1,55 @@
+- content_for :title, 'Your account'
+%main.container-fluid
+  %h1 Hello #{current_user.display_name}
+  = render 'frontend/accounts/flash'
+
+  - if @claimable.any?
+    %h2 Is this you?
+    - @claimable.each do |person|
+      .well
+        = render 'frontend/accounts/person', person: person
+        = button_to "Yes, that's me", claim_profile_path(person.id), class: 'btn btn-primary'
+
+  %h2 Your profiles
+  - if @accesses.empty?
+    %p None yet, search for your name below.
+  - @accesses.each do |access|
+    .well
+      = render 'frontend/accounts/person', person: access.person
+      %p
+        - if access.granted?
+          = link_to 'Edit', edit_profile_path(access.person_id), class: 'btn btn-default'
+        - elsif access.pending?
+          %em We are checking your request
+        - else
+          %em Your request was rejected
+
+  %h2 Find your profile
+  = form_tag account_path, method: :get, class: 'form-inline' do
+    = label_tag :q, 'Name', class: 'sr-only'
+    = search_field_tag :q, @query, class: 'form-control', placeholder: 'Your name', minlength: 3, required: true
+    = submit_tag 'Search', name: nil, class: 'btn btn-default'
+  - if @results
+    - if @results.empty?
+      %p Nobody found.
+    - @results.each do |person|
+      .well
+        = render 'frontend/accounts/person', person: person
+        = form_tag claim_profile_path(person.id) do
+          .form-group
+            = label_tag "message-#{person.id}", 'How can we check that this is you?'
+            = text_field_tag :message, nil, id: "message-#{person.id}", class: 'form-control', maxlength: 1000, placeholder: 'e.g. a link to a page of yours which mentions your Fediverse account'
+          = submit_tag 'Request access', class: 'btn btn-default'
+
+  %h2 Your logins
+  %ul
+    - current_user.identities.order(:id).each do |identity|
+      %li
+        = "#{identity.fediverse? ? 'Fediverse' : 'Email'}: #{identity.uid}"
+        - if current_user.identities.size > 1
+          = button_to 'Remove', account_identity_path(identity), method: :delete, class: 'btn btn-link btn-xs', form: { style: 'display: inline' }
+  %p= link_to 'Add another login', login_path
+
+  %hr
+  = button_to 'Log out', logout_path, class: 'btn btn-default', form: { style: 'display: inline-block' }
+  = button_to 'Delete account', account_path, method: :delete, class: 'btn btn-danger', form: { style: 'display: inline-block', onsubmit: "return confirm('Delete your account? Your talks and profiles stay.')" }
