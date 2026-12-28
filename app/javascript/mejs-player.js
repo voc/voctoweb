@@ -177,9 +177,27 @@ class MejsPlayer {
    * @param node the original <video>/<audio> element (carries data-id)
    */
   static countViews(media, node) {
-    media.addEventListener('playing', function () {
+    MejsPlayer.onFirstPlaying(node, function () {
+      MirrorbrainFix.reportPlay(media.src);
       MejsPlayer.count(node.dataset.id, media.src);
     });
+  }
+
+  /**
+   * Run cb on the first 'playing' event of every source loaded into node.
+   * Listens on the native <video>/<audio> element, because the mejs media
+   * wrapper's addEventListener ignores options like `once`. Re-arms on
+   * 'loadstart' so playlist tracks / source switches are each counted once.
+   * @param node the native <video>/<audio> element
+   * @param cb the callback
+   */
+  static onFirstPlaying(node, cb) {
+    const arm = function () {
+      node.removeEventListener('playing', cb); // avoid stacking listeners
+      node.addEventListener('playing', cb, { once: true });
+    };
+    node.addEventListener('loadstart', arm);
+    arm();
   }
 
   /**

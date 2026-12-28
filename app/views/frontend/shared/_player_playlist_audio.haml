@@ -66,10 +66,11 @@
             });
           }
         }, false);
-        mediaElement.addEventListener('playing', function () {
+        MejsPlayer.onFirstPlaying(audio, function () {
+          MirrorbrainFix.reportPlay(mediaElement.src);
           const ev = sourceFor(mediaElement.src);
           if (ev) { MejsPlayer.count(ev.dataset.id, mediaElement.src); }
-        }, false);
+        });
       }
     }));
   })();
