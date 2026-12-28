@@ -11,6 +11,7 @@ class MejsPlayer {
     return Object.assign({
       enableAutosize: true,
       stretching: 'responsive', // matches the Ruby `stretching` helper
+      autoRewind: false, // the rewind's 'seeked' event would hide the postroll right after it opens
       iconSprite: svg.mejsControlsSvg,
       iconSpritePathSkipBack: svg.mejsSkipBackSvg,
       iconSpritePathJumpForward: svg.mejsJumpForwardSvg,
