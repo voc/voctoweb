@@ -404,6 +404,10 @@ Run this daily to hide videos which are gone (on the second failed check in a ro
 
 The preview compares titles and speakers and only preselects clear matches, the rest is up to you. Talks without an event get one, using the GUID of the schedule. Conferences without a schedule can create events from the videos instead. Importing again is safe, videos are recognized by their UUID.
 
+##### Videos linked in the schedule
+
+Some conferences, e.g. FOSDEM, publish their videos as files and link them in the `schedule.xml`. After downloading the schedule and enabling the host (for FOSDEM `video.fosdem.org`, with its download mirrors as other recipients), *Import videos linked in schedule* on the conference creates an event for every talk with a video. Run it again whenever new videos were published. Subtitles are offered as download only, as browsers refuse to load them from servers without CORS headers.
+
 #### Authentik SSO for the admin backend
 
 ActiveAdmin login also supports SSO via [Authentik](https://goauthentik.io) using OpenID Connect. To enable it:
