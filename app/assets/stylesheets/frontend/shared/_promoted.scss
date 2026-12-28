@@ -104,7 +104,7 @@
   }
   .subtitle {
     font-size: 18px;
-    color: $brand-primary;
+    color: var(--accent-secondary);
     margin: 0 0.8em;
     text-overflow: ellipsis;
     white-space: nowrap;

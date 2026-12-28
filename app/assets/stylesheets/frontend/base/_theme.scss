@@ -22,27 +22,61 @@
     --font-sans-serif: "Estrangelo Edessa", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --font-body: var(--font-sans-serif);
     --font-heading: var(--font-sans-serif);
+    --font-subheading: var(--font-heading);
     --font-digits: var(--font-sans-serif);
+
+    /* Set these to theme the page, separately for light and dark mode.
+       The variables in the mixins below are derived from them. */
+    --accent-light-primary: var(--indigo-500);
+    --accent-light-secondary: #b239ff;
+    --surface-light-50: var(--neutral-50);
+    --surface-light-100: var(--neutral-100);
+    --surface-light-200: var(--neutral-200);
+    --surface-light-300: var(--neutral-300);
+    --surface-light-400: var(--neutral-400);
+    --surface-light-500: var(--neutral-500);
+    --text-light-primary: rgb(0, 0, 0);
+    --text-light-heading: rgba(0, 0, 0, 0.95);
+    --text-light-secondary: rgba(0, 0, 0, 0.80);
+    --text-light-muted: rgba(0, 0, 0, 0.65);
+
+    --accent-dark-primary: var(--indigo-500);
+    --accent-dark-secondary: #b239ff;
+    --surface-dark-50: var(--neutral-950);
+    --surface-dark-100: var(--neutral-900);
+    --surface-dark-200: var(--neutral-800);
+    --surface-dark-300: var(--neutral-700);
+    --surface-dark-400: var(--neutral-600);
+    --surface-dark-500: var(--neutral-500);
+    --text-dark-primary: rgb(255, 255, 255);
+    --text-dark-heading: rgba(255, 255, 255, 0.95);
+    --text-dark-secondary: rgba(255, 255, 255, 0.80);
+    --text-dark-muted: rgba(255, 255, 255, 0.65);
+}
+
+@mixin accent-shades {
+    --primary-100: color-mix(in oklab, var(--accent-primary) 78%, black);
+    --primary-200: color-mix(in oklab, var(--accent-primary) 87%, black);
+    --primary-300: var(--accent-primary);
+    --primary-400: color-mix(in oklab, var(--accent-primary) 79%, white);
 }
 
 @mixin light-variables {
-    --primary-100: var(--indigo-700);
-    --primary-200: var(--indigo-600);
-    --primary-300: var(--indigo-500);
-    --primary-400: var(--indigo-400);
+    --accent-primary: var(--accent-light-primary);
+    --accent-secondary: var(--accent-light-secondary);
+    @include accent-shades;
 
-    --surface-50: var(--neutral-50);
-    --surface-100: var(--neutral-100);
-    --surface-200: var(--neutral-200);
-    --surface-300: var(--neutral-300);
-    --surface-400: var(--neutral-400);
-    --surface-500: var(--neutral-500);
+    --surface-50: var(--surface-light-50);
+    --surface-100: var(--surface-light-100);
+    --surface-200: var(--surface-light-200);
+    --surface-300: var(--surface-light-300);
+    --surface-400: var(--surface-light-400);
+    --surface-500: var(--surface-light-500);
 
-
-    --text-primary: rgb(0, 0, 0);
-    --text-heading: rgba(0, 0, 0, 0.95);
-    --text-secondary: rgba(0, 0, 0, 0.80);
-    --text-muted: rgba(0, 0, 0, 0.65);
+    --text-primary: var(--text-light-primary);
+    --text-heading: var(--text-light-heading);
+    --text-secondary: var(--text-light-secondary);
+    --text-muted: var(--text-light-muted);
     --text-link: var(--primary-400);
     --text-visited: var(--primary-300);
     --text-inverted: white;
@@ -57,22 +91,21 @@
 }
 
 @mixin dark-variables {
-    --primary-100: var(--indigo-700);
-    --primary-200: var(--indigo-600);
-    --primary-300: var(--indigo-500);
-    --primary-400: var(--indigo-400);
-    
-    --surface-50: var(--neutral-950);
-    --surface-100: var(--neutral-900);
-    --surface-200: var(--neutral-800);
-    --surface-300: var(--neutral-700);
-    --surface-400: var(--neutral-600);
-    --surface-400: var(--neutral-500);
+    --accent-primary: var(--accent-dark-primary);
+    --accent-secondary: var(--accent-dark-secondary);
+    @include accent-shades;
 
-    --text-primary: rgb(255, 255, 255);
-    --text-heading: rgba(255, 255, 255, 0.95);
-    --text-secondary: rgba(255, 255, 255, 0.80);
-    --text-muted: rgba(255, 255, 255, 0.65);
+    --surface-50: var(--surface-dark-50);
+    --surface-100: var(--surface-dark-100);
+    --surface-200: var(--surface-dark-200);
+    --surface-300: var(--surface-dark-300);
+    --surface-400: var(--surface-dark-400);
+    --surface-500: var(--surface-dark-500);
+
+    --text-primary: var(--text-dark-primary);
+    --text-heading: var(--text-dark-heading);
+    --text-secondary: var(--text-dark-secondary);
+    --text-muted: var(--text-dark-muted);
 }
 
 html, .light {
@@ -100,6 +133,9 @@ a:visited { color: var(--text-visited); }
 h1, h2, h3, h4, h5, h6 {
     color: var(--text-heading);
     font-family: var(--font-heading);
+}
+h3, h4, h5, h6 {
+    font-family: var(--font-subheading);
 }
 
 .digits {
