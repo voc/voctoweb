@@ -11,7 +11,7 @@ class RestApiTest {
 
     @Test
     fun `lists conferences`() =
-        runBlocking {
+        runBlocking<Unit> {
             assertTrue(
                 api.conference
                     .list()
@@ -22,7 +22,7 @@ class RestApiTest {
 
     @Test
     fun `shows a conference with its lectures`() =
-        runBlocking {
+        runBlocking<Unit> {
             val acronym = idFromUrl(Voctoweb.lecture.conferenceUrl)
             val conference = assertNotNull(api.conference.get(acronym))
 
@@ -32,7 +32,7 @@ class RestApiTest {
 
     @Test
     fun `lists lectures`() =
-        runBlocking {
+        runBlocking<Unit> {
             assertTrue(
                 api.lecture
                     .list()
@@ -48,7 +48,7 @@ class RestApiTest {
 
     @Test
     fun `lists popular lectures of a year`() =
-        runBlocking {
+        runBlocking<Unit> {
             val year =
                 Voctoweb.recentLectures
                     .firstNotNullOf { it.date }
@@ -71,7 +71,7 @@ class RestApiTest {
 
     @Test
     fun `finds a lecture by its title`() =
-        runBlocking {
+        runBlocking<Unit> {
             assertTrue(
                 api.lecture
                     .search(Voctoweb.lecture.title)
@@ -82,16 +82,16 @@ class RestApiTest {
 
     @Test
     fun `shows a lecture by guid`() =
-        runBlocking {
+        runBlocking<Unit> {
             val lecture = assertNotNull(api.lecture.get(Voctoweb.lecture.guid))
 
             assertEquals(Voctoweb.lecture.slug, lecture.slug)
-            assertNotNull(lecture.resources)
+            assertTrue(lecture.resources != null, "The recordings are missing")
         }
 
     @Test
     fun `shows a lecture by slug`() =
-        runBlocking {
+        runBlocking<Unit> {
             val lecture = assertNotNull(api.lecture.get(Voctoweb.lecture.slug))
 
             assertEquals(Voctoweb.lecture.guid, lecture.guid)
@@ -99,7 +99,7 @@ class RestApiTest {
 
     @Test
     fun `lists and shows recordings`() =
-        runBlocking {
+        runBlocking<Unit> {
             val listed =
                 api.resource
                     .list()
@@ -112,7 +112,7 @@ class RestApiTest {
 
     @Test
     fun `answers 404 for unknown lectures and conferences`() =
-        runBlocking {
+        runBlocking<Unit> {
             val lecture =
                 assertFailsWith<HttpException> {
                     api.lecture.get("00000000-0000-0000-0000-000000000000")

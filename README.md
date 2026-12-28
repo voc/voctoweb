@@ -342,7 +342,7 @@ After each staging deployment, the `smoke-test` job queries the REST and GraphQL
 ```
 cd test/smoke/voctotv
 git clone https://github.com/justjanne/voctotv.git
-VOCTOWEB_URL=https://app.media.test.c3voc.de ./gradlew test
+VOCTOWEB_URL=https://app.media.test.c3voc.de ./gradlew :test
 ```
 
 ### Production Deployment Notes

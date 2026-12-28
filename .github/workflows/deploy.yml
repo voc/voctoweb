@@ -76,7 +76,7 @@ jobs:
           "$VOCTOWEB_URL/public/events/recent"
       - name: Test the public APIs with the VoctoTV client
         working-directory: test/smoke/voctotv
-        run: ./gradlew test --console=plain
+        run: ./gradlew :test --console=plain
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v7

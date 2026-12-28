@@ -14,7 +14,7 @@ class GraphqlApiTest {
 
     @Test
     fun `shows a lecture by guid`() =
-        runBlocking {
+        runBlocking<Unit> {
             val data = graphql.query(LectureByGuidQuery(Voctoweb.lecture.guid)).execute().dataOrFail()
 
             assertEquals(Voctoweb.lecture.slug, data.lecture?.slug)
@@ -22,7 +22,7 @@ class GraphqlApiTest {
 
     @Test
     fun `shows a lecture by slug`() =
-        runBlocking {
+        runBlocking<Unit> {
             val data = graphql.query(LectureBySlugQuery(Voctoweb.lecture.slug)).execute().dataOrFail()
 
             assertEquals(Voctoweb.lecture.guid, data.lectureBySlug?.guid)
@@ -30,7 +30,7 @@ class GraphqlApiTest {
 
     @Test
     fun `lists lectures by tag`() =
-        runBlocking {
+        runBlocking<Unit> {
             val tag = Voctoweb.recentLectures.firstNotNullOf { it.tags.firstOrNull() }
             val data = graphql.query(LecturesByTagQuery(tag)).execute().dataOrFail()
 
