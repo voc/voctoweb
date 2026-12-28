@@ -45,6 +45,46 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bundle exec cap staging deploy
 
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      VOCTOWEB_URL: https://app.media.test.c3voc.de
+
+    steps:
+      # Not the deployed ref: that branch may predate these tests.
+      - uses: actions/checkout@v7
+      - name: Checkout VoctoTV for its API client
+        uses: actions/checkout@v7
+        with:
+          repository: justjanne/voctotv
+          ref: 6e5e6f143ac7005b145c41b2aae33394132f43df
+          path: test/smoke/voctotv/voctotv
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Wait for the restarted app
+        run: >-
+          curl --silent --show-error --fail --output /dev/null
+          --max-time 60 --retry 5 --retry-delay 10 --retry-all-errors
+          "$VOCTOWEB_URL/public/events/recent"
+      - name: Test the public APIs with the VoctoTV client
+        working-directory: test/smoke/voctotv
+        run: ./gradlew test --console=plain
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-report
+          path: test/smoke/voctotv/build/reports/tests/test
+          if-no-files-found: ignore
+
   clear-deploy-labels:
     needs: deploy
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'deploy')

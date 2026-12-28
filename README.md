@@ -337,6 +337,14 @@ Pushing to a branch alone does **not** deploy anything, not even to the `staging
 
 Staging holds one branch at a time, so check which PR has the `deploy` label before you replace what's on it.
 
+After each staging deployment, the `smoke-test` job queries the REST and GraphQL APIs of the instance with the API client of the Android app [VoctoTV](https://github.com/justjanne/voctotv), to catch changes that would break existing clients. A failure marks the workflow run as failed but does not roll back the deployment. The VoctoTV commit is pinned in `deploy.yml`. The tests only read data and need Java 21 to run locally:
+
+```
+cd test/smoke/voctotv
+git clone https://github.com/justjanne/voctotv.git
+VOCTOWEB_URL=https://app.media.test.c3voc.de ./gradlew test
+```
+
 ### Production Deployment Notes
 
 Copy and edit the configuration file `config/settings.yml.template` to `config/settings.yml`.
