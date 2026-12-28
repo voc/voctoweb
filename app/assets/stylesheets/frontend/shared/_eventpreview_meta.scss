@@ -2,6 +2,10 @@
   display: flex;
   gap: 1em;
 
+  @media #{$xs-or-smaller} {
+    flex-direction: column;
+  }
+
   .caption {
     flex-grow: 1;
   }
