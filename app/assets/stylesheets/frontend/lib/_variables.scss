@@ -112,9 +112,12 @@ $padding-base-vertical:     4px;
 // $line-height-large:         1.33
 // $line-height-small:         1.5
 
-$border-radius-base:        0;
+$border-radius-base:        var(--radius-base);
 $border-radius-large:       0;
 $border-radius-small:       0;
+$btn-border-radius-base:    var(--radius-button);
+$btn-border-radius-large:   var(--radius-button);
+$btn-border-radius-small:   var(--radius-button);
 
 //* Global color for active items (e.g., navs or dropdowns).
 // $component-active-color:    #fff
@@ -348,7 +351,7 @@ $container-lg:                 $container-large-desktop;
 // Basics of a navbar
 $navbar-height:                    48px;
 $navbar-margin-bottom:             0;
-$navbar-border-radius:             $border-radius-base;
+$navbar-border-radius:             0;
 // $navbar-padding-horizontal:        floor(($grid-gutter-width / 2))
 $navbar-padding-vertical:          math.div($navbar-height - $line-height-computed, 2);
 // $navbar-collapse-max-height:       340px
@@ -680,7 +683,7 @@ $alert-border-radius:         $border-radius-base;
 // $panel-body-padding:          15px
 // $panel-heading-padding:       10px 15px
 // $panel-footer-padding:        $panel-heading-padding
-$panel-border-radius:         $border-radius-base;
+$panel-border-radius:         0;
 
 //* Border color for elements within panels
 // $panel-inner-border:          #ddd
