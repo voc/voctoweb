@@ -96,3 +96,18 @@
                     %span.size= recording.size_mb.to_s+' MB'
                   - else
                     %span.codec= display
+
+  - event.playable_external_videos.each do |video|
+    .row.external
+      .col-sm-2.col-md-1
+        %h4= video.peertube? ? 'PeerTube' : 'External'
+
+      .col-sm-10.col-md-11
+        .btn-wrap
+          %a.btn.btn-default.download{href: video.url, target: '_blank', rel: 'noopener noreferrer'}
+            .title= "Open on #{video.host}"
+        - video.files.each do |file|
+          - next if file['url'] == video.url
+          .btn-wrap
+            %a.btn.btn-default.download{href: file['url'], target: '_blank', rel: 'noopener noreferrer'}
+              .title= file['label'].presence || file['mime_type']

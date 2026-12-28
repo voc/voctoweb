@@ -209,6 +209,25 @@ FactoryBot.define do
     end
   end
 
+  factory :external_video_host do
+    host { 'tube.example' }
+
+    initialize_with { ExternalVideoHost.find_or_initialize_by(host: host) }
+  end
+
+  factory :external_video do
+    event
+    provider { 'peertube' }
+    sequence(:url) { |n| "https://tube.example/w/video#{n}" }
+    duration { 1800 }
+
+    trait :files do
+      provider { 'file' }
+      sequence(:url) { |n| "https://files.example/video#{n}.mp4" }
+      files { [{ url: url, mime_type: 'video/mp4', label: 'MP4' }] }
+    end
+  end
+
   factory :recording_view do
     recording
     identifier { '1234' }

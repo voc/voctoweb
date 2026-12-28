@@ -35,6 +35,8 @@ module Frontend
       if event.recordings.video.present?
         type = 'VideoObject'
         recording = event.preferred_recording
+      elsif event.playable_external_videos.any?
+        type = 'VideoObject'
       elsif event.relive_present?
         return
       elsif event.recordings.audio.present?
@@ -213,6 +215,22 @@ module Frontend
         'sprites-cols': event.relive['sprites']['cols'],
         'sprites-interval': event.relive['sprites']['interval']
       )
+    end
+
+    def external_video_notice(video)
+      recipients = ['that host', video.host_settings.data_recipients.presence].compact.join(' and ')
+      "Playing it sends your IP address to #{recipients}."
+    end
+
+    def external_video_data(video, event)
+      {
+        provider: video.provider,
+        host: video.host,
+        embeddable: video.embeddable?.to_s,
+        embed_url: video.embed_url,
+        files: video.playable_files.to_json,
+        title: event.title
+      }
     end
 
     def video_player_ivars(args = {})

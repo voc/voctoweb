@@ -60,7 +60,7 @@
                   = @conference.title
           - else
             =@conference.title
-        - if not @event.recordings.video.present? and @event.relive_present?
+        - if @event.only_relive_present?
           %h1
             = @event.title
             = '(Relive)'
@@ -74,7 +74,7 @@
       %p.persons
         = render partial: 'frontend/shared/event_persons', locals: { persons: @event.persons }
 
-      - if not @event.recordings.video.present? and @event.relive_present?
+      - if @event.only_relive_present?
         .alert.alert-info.relive-notice
           %h4
             %span.icon.icon-cog
@@ -85,6 +85,11 @@
       %section.section-event-video-player
         .player.video{'data-aspect-ratio' => @conference.aspect_ratio}
           = render partial: 'frontend/shared/player_video' + @player, locals: video_player_ivars
+
+    - elsif @event.playable_external_videos.any?
+      %section.section-event-video-player
+        .player.video{'data-aspect-ratio' => @conference.aspect_ratio}
+          = render partial: 'frontend/shared/player_external', locals: { event: @event }
 
     - elsif @event.relive_present?
       %section.section-event-video-player
@@ -161,7 +166,7 @@
       .download
         = render partial: 'frontend/shared/download', locals: { conference: @conference, event: @event }
 
-        - if !@event.recordings.video.present? && @event.relive_present?
+        - if @event.only_relive_present?
           Downloads will appear here, once final recordings are released.
 
 

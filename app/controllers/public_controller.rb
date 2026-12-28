@@ -27,12 +27,17 @@ class PublicController < ActionController::Base
     return unless allowed_url?(uri)
 
     @event = Event.find_by!(slug: slug_from_uri(uri))
+    @conference = @event.conference
+    max_width = params[:maxwidth] || @conference.aspect_ratio_width
+    max_height = params[:maxheight] || @conference.aspect_ratio_height
+
+    # external videos have no known size, an empty recording only applies the limits
     recording = @event.video_recordings.first
+    recording ||= Recording.new if @event.playable_external_videos.any?
     fail ActiveRecord::RecordNotFound unless recording
 
-    @conference = @event.conference
-    @width = recording.min_width(params[:maxwidth] || @event.conference.aspect_ratio_width)
-    @height = recording.min_height(params[:maxheight] || @event.conference.aspect_ratio_height)
+    @width = recording.min_width(max_width)
+    @height = recording.min_height(max_height)
     true
   rescue URI::InvalidURIError
     false

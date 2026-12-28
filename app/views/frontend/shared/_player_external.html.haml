@@ -1,0 +1,35 @@
+-# Used for the event page AND for the oembed code. Must not reference anything
+-# on the external host except for plain links, everything else needs consent.
+- videos = event.playable_external_videos
+.external-videos
+  - videos.each_with_index do |video, index|
+    .external-video{hidden: index.positive?, style: ("background-image: url('#{video.preview_url}')" if video.preview_url), data: external_video_data(video, event)}
+      .external-video-consent
+        - if video.embeddable?
+          %p
+            This video is hosted by
+            = succeed '.' do
+              %strong= video.host
+            = external_video_notice(video)
+            - if video.host_settings.privacy_url.present?
+              %a{href: video.host_settings.privacy_url, target: '_blank', rel: 'noopener noreferrer'} Privacy policy
+          %p.external-video-load
+            %button.btn.btn-primary{type: 'button', data: {external_video: 'load'}}
+              %span.icon.icon-play
+              Load video
+          %label.external-video-remember
+            %input{type: 'checkbox'}
+            Always load videos from
+            = video.host
+        - else
+          %p
+            This video is hosted by
+            = succeed '.' do
+              %strong= video.host
+        %p.external-video-links
+          %a{href: video.url, target: '_blank', rel: 'noopener noreferrer'}= "Watch on #{video.host}"
+          - videos.each_with_index do |other, other_index|
+            - next if other == video
+            %button.btn.btn-link{type: 'button', data: {external_video: 'switch', index: other_index}}= "Use the copy on #{other.host}"
+      %noscript
+        %style .external-video-load, .external-video-remember, .external-video-links button { display: none; }

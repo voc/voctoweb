@@ -102,6 +102,13 @@ ActiveAdmin.register Event do
       column 'folder', &:folder
       column 'language', &:language
     end
+    table_for e.external_videos do
+      column 'External videos' do |video|
+        link_to video.url, [:admin, video]
+      end
+      column 'position', &:position
+      column('available') { |video| status_tag video.available? }
+    end
   end
 
   form do |f|
@@ -154,6 +161,10 @@ ActiveAdmin.register Event do
 
   action_item(:add_recording, only: [:show, :edit]) do
     link_to 'Add Recording', new_admin_recording_path(recording: { event_id: event.id }), method: :get
+  end
+
+  action_item(:add_external_video, only: [:show, :edit]) do
+    link_to 'Add External Video', new_admin_external_video_path(external_video: { event_id: event.id }), method: :get
   end
 
   action_item(:update_promoted) do

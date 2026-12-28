@@ -13,6 +13,7 @@ import './player-deeplinks';
 import './vendor/mediaelement-and-player';
 import './mejs-player';
 import './player-gestures';
+import './external-video';
 
 import './mediaelement-plugins/source-chooser/source-chooser';
 import './mediaelement-plugins/speed/speed';

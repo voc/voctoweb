@@ -12,7 +12,7 @@
         %h1= @conference.title or @conference.acronym.gsub(/[\-_]/,' ')
         -if @tag
           %h2= @tag
-        - if @events.present?
+        - if @events.present? && @conference.recordings.exists?
           Full playlist:
           = link_to 'Video', playlist_conference_path(slug: @conference.first_slug), method: :get
           - if @conference.audio_recordings?
