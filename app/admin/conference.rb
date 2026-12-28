@@ -172,6 +172,23 @@ ActiveAdmin.register Conference do
     flash.now[:error] = e.message
   end
 
+  member_action :import_schedule_videos, method: :post do
+    import = ScheduleVideoImport.new(resource)
+    if import.talks.any?
+      ScheduleVideoImportWorker.perform_async(resource.id)
+      flash[:notice] = "Importing #{import.talks.size} videos in the background"
+    elsif import.missing_hosts.any?
+      flash[:error] = "Enable these external video hosts first: #{import.missing_hosts.join(', ')}"
+    else
+      flash[:error] = 'The schedule does not link to any video files'
+    end
+    redirect_to action: :show
+  end
+
+  action_item(:import_schedule_videos, only: :show, if: proc { conference.downloaded? }) do
+    link_to 'Import videos linked in schedule', import_schedule_videos_admin_conference_path(conference), method: :post
+  end
+
   action_item(:peertube_import, only: :show) do
     link_to 'PeerTube import', peertube_import_admin_conference_path(conference)
   end

@@ -64,6 +64,9 @@ class Event < ApplicationRecord
   # active admin and serialized fields workaround:
   attr_accessor :persons_raw, :tags_raw
 
+  # set for bulk imports of events which cannot be part of any feed
+  attr_accessor :skip_feed_updates
+
   # keep this in sync with filters in app/admin
   def self.ransackable_attributes(*)
     %w[guid title link conference_id promoted slug tags date release_date updated_at]
@@ -222,7 +225,7 @@ class Event < ApplicationRecord
   end
 
   def update_feeds
-    return unless release_date
+    return if release_date.nil? || skip_feed_updates
 
     # also update these daily
     if release_date > WebFeed.last_year
