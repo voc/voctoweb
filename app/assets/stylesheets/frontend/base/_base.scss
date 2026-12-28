@@ -36,7 +36,12 @@ body {
 }
 
 .btn-secondary {
-  @include button-variant(white, $gray, $gray-dark);
+  background-color: var(--accent-secondary);
+  border-color: color-mix(in oklab, var(--accent-secondary) 70%, black);
+
+  &:hover, &:focus, &:active {
+    background-color: var(--accent-secondary-hover);
+  }
 }
 
 .alert {

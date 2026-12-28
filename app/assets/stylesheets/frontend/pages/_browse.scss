@@ -22,7 +22,11 @@ body.page-browse {
 
     &.folder {
       background-color: var(--primary-200);
-      color: var(--text-inverted);
+      color: var(--text-on-primary);
+
+      .caption {
+        color: var(--text-on-primary);
+      }
 
       .header {
         margin-bottom: $padding-large-vertical;
@@ -57,6 +61,7 @@ body.page-browse {
         color: var(--primary-200);
         .caption {
           background-color: var(--primary-200);
+          color: var(--text-on-primary);
         }
       }
     }

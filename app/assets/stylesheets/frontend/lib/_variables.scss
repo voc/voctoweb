@@ -362,7 +362,7 @@ $navbar-default-border:            transparent;
 
 // Navbar links
 $navbar-default-link-color:                $gray-dark;
-$navbar-default-link-hover-color:          var(--accent-secondary);
+// $navbar-default-link-hover-color:         #333
 $navbar-default-link-hover-bg:             #fff;
 // $navbar-default-link-active-color:         #555
 // $navbar-default-link-active-bg:            darken($navbar-default-bg, 6.5%)
@@ -767,7 +767,7 @@ $breadcrumb-bg:                 none;
 //* Breadcrumb text color
 $breadcrumb-color:              #fff;
 //* Text color of current page in the breadcrumb
-$breadcrumb-active-color:       var(--accent-secondary);
+// $breadcrumb-active-color:       $gray-light
 //* Textual separator for between breadcrumb elements
 $breadcrumb-separator:          "\f054"
 
