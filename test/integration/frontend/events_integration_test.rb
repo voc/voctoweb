@@ -20,6 +20,21 @@ class Frontend::EventsIntegrationTest < ActionDispatch::IntegrationTest
     assert_equal event.id, assigns(:event).id
   end
 
+  test 'embeds event metadata as escaped JSON' do
+    event = @conference.events.first
+    description = %Q(A "quoted" description & </script>)
+    event.update!(description: description)
+
+    get event_url(slug: event.slug)
+
+    assert_response :success
+    assert_select 'script[type="application/ld+json"]', count: 1 do |scripts|
+      metadata = JSON.parse(scripts.first.content)
+      assert_equal description, metadata.fetch('description')
+      assert_equal event.title, metadata.fetch('name')
+    end
+  end
+
   test 'should view event with shorter url' do
     event = @conference.events.first
     get event_url(slug: event.slug)

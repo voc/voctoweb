@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     resources :recordings, :defaults => { :format => 'json' }
     resources :news, :defaults => { :format => 'json' }
     resources :people, :defaults => { :format => 'json' }
+    resources :organisations, only: %i(index show create update destroy), :defaults => { :format => 'json' }
   end
 
   # PUBLIC JSON API
