@@ -395,6 +395,15 @@ Run this daily to hide videos which are gone (on the second failed check in a ro
 
     bundle exec rake voctoweb:external_videos:check
 
+##### PeerTube import
+
+*PeerTube import* on a conference in the admin backend links the videos of playlists, channels or accounts to the talks of its `schedule.xml`. Enter one source per line, optionally with a day and room if a playlist holds a single track:
+
+    https://peertube.example/w/p/<id> | 2026-09-12 | Main hall
+    https://other.example/c/<channel>
+
+The preview compares titles and speakers and only preselects clear matches, the rest is up to you. Talks without an event get one, using the GUID of the schedule. Conferences without a schedule can create events from the videos instead. Importing again is safe, videos are recognized by their UUID.
+
 #### Authentik SSO for the admin backend
 
 ActiveAdmin login also supports SSO via [Authentik](https://goauthentik.io) using OpenID Connect. To enable it:

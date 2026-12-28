@@ -150,6 +150,32 @@ ActiveAdmin.register Conference do
     end
   end
 
+  member_action :peertube_import, method: %i[get post] do
+    @conference = resource
+    @sources = params[:sources] || resource.metadata&.fetch('peertube_sources', nil)
+    @page_title = "PeerTube import for #{@conference.acronym}"
+    import = PeertubeImport.new(@conference, @sources)
+
+    if request.post?
+      result = import.apply(params.fetch(:mapping, {}).permit!.to_h)
+      @conference.update!(metadata: (@conference.metadata || {}).merge('peertube_sources' => @sources))
+      flash[:notice] = "#{result.imported} videos imported"
+      flash[:error] = result.errors.first(10).join(' / ') if result.errors.any?
+      next redirect_to peertube_import_admin_conference_path(@conference)
+    end
+
+    if params[:sources].present?
+      @rows = import.preview
+      @entries = import.entries
+    end
+  rescue PeertubeImport::Error => e
+    flash.now[:error] = e.message
+  end
+
+  action_item(:peertube_import, only: :show) do
+    link_to 'PeerTube import', peertube_import_admin_conference_path(conference)
+  end
+
   action_item(:add_event, only: [:show, :edit]) do
     link_to 'View', conference_path(acronym: conference.acronym), method: :get
   end
