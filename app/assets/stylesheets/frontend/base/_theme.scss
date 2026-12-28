@@ -33,7 +33,7 @@
     /* Set these to theme the page, separately for light and dark mode.
        The variables in the mixins below are derived from them. */
     --accent-light-primary: var(--indigo-500);
-    --accent-light-secondary: #b239ff;
+    --accent-light-secondary: #555;
     --surface-light-50: var(--neutral-50);
     --surface-light-100: color-mix(in oklab, var(--surface-light-50) 98%, black);
     --surface-light-200: color-mix(in oklab, var(--surface-light-50) 94%, black);
@@ -49,7 +49,7 @@
     --text-light-visited: color-mix(in oklab, var(--text-light-link) 85%, black);
 
     --accent-dark-primary: var(--indigo-500);
-    --accent-dark-secondary: #b239ff;
+    --accent-dark-secondary: #555;
     --surface-dark-50: var(--neutral-950);
     --surface-dark-100: color-mix(in oklab, var(--surface-dark-50) 93%, white);
     --surface-dark-200: color-mix(in oklab, var(--surface-dark-50) 85%, white);
@@ -70,6 +70,17 @@
     --primary-200: color-mix(in oklab, var(--accent-primary) 87%, black);
     --primary-300: var(--accent-primary);
     --primary-400: color-mix(in oklab, var(--accent-primary) 79%, white);
+
+    --text-on-primary: white;
+    --text-on-secondary: white;
+    --accent-secondary-hover: color-mix(in oklab, var(--accent-secondary) 80%, black);
+
+    /* black text on light accents, white on dark ones; hover moves away from the text color */
+    @supports (color: oklch(from red l c h)) {
+        --text-on-primary: oklch(from var(--accent-primary) clamp(0, (0.65 - l) * 1000, 1) 0 0);
+        --text-on-secondary: oklch(from var(--accent-secondary) clamp(0, (0.65 - l) * 1000, 1) 0 0);
+        --accent-secondary-hover: color-mix(in oklab, var(--accent-secondary) 80%, oklch(from var(--text-on-secondary) calc(1 - l) 0 0));
+    }
 }
 
 @mixin light-variables {
@@ -162,6 +173,9 @@ h3, h4, h5, h6 {
 a.btn {
     color: var(--text-primary);
 }
-.btn.btn-primary, .btn.btn-secondary {
+.btn.btn-primary {
     color: var(--text-inverted);
+}
+.btn.btn-secondary {
+    color: var(--text-on-secondary);
 }
