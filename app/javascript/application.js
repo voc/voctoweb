@@ -41,6 +41,7 @@ import './vendor/clappr-thumbnails-plugin.cjs';
 import './vendor/clappr-playback-rate-plugin.cjs';
 
 import './relive-seek';
+import './external-video';
 
 import './vendor/timelens';
 import './activate-timelens';

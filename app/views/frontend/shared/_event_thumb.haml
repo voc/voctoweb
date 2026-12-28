@@ -5,6 +5,6 @@
       .duration.digits
         %span.icon.icon-clock-o
         = duration_in_minutes(event.duration)
-    - if not event.recordings.video.present? and event.relive_present?
+    - if event.only_relive_present?
       .relive
         %span.icon.icon-cog{title: 'This is just a stream recording, the final release of this talk is still being worked on.'}

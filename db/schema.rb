@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -135,6 +135,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
     t.index ["title"], name: "index_events_on_title"
   end
 
+  create_table "external_video_hosts", force: :cascade do |t|
+    t.string "host", null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "privacy_url"
+    t.string "data_recipients", comment: "other parties the browser talks to, e.g. a CDN or mirrors"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["host"], name: "index_external_video_hosts_on_host", unique: true
+  end
+
+  create_table "external_video_previews", force: :cascade do |t|
+    t.bigint "external_video_id", null: false
+    t.string "content_type", null: false
+    t.binary "data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_video_id"], name: "index_external_video_previews_on_external_video_id", unique: true
+  end
+
+  create_table "external_videos", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.string "provider", null: false
+    t.string "url", null: false, comment: "page or file a visitor can open directly"
+    t.string "embed_url"
+    t.string "remote_id", comment: "video UUID at the provider"
+    t.jsonb "files", default: [], null: false, comment: "[{url, mime_type, label}], for provider \"file\""
+    t.string "language"
+    t.integer "duration"
+    t.string "license"
+    t.integer "position", default: 0, null: false
+    t.integer "failed_checks", default: 0, null: false
+    t.datetime "checked_at"
+    t.string "preview_digest"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "url"], name: "index_external_videos_on_event_id_and_url", unique: true
+    t.index ["event_id"], name: "index_external_videos_on_event_id"
+    t.index ["remote_id"], name: "index_external_videos_on_remote_id"
+  end
+
   create_table "news", id: :serial, force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", precision: nil
@@ -206,4 +246,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
   end
 
   add_foreign_key "conferences", "conferences", column: "parent_id", on_delete: :nullify
+  add_foreign_key "external_video_previews", "external_videos", on_delete: :cascade
+  add_foreign_key "external_videos", "events", on_delete: :cascade
 end

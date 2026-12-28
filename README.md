@@ -384,6 +384,17 @@ end
 
 Login as user `admin@example.org` with password `media123`. Change these values after the first login.
 
+#### Videos on other hosts
+
+Events can show videos which are hosted elsewhere, e.g. on a PeerTube instance. They are embedded, never copied to the CDN, and nothing is requested from the other host before the visitor agreed ("two-click solution"). Until then the page shows our own copy of the preview image.
+
+1. Add the host in the admin backend under *Misc → External Video Hosts*, including its privacy policy and other parties that receive the visitor's IP address, such as a CDN. Videos on hosts not listed there are only linked.
+2. Add the video with *Add External Video* on the event. If there are several copies, the lowest position is shown first and the others are offered as alternatives.
+
+Run this daily to hide videos which are gone (on the second failed check in a row), so the next copy takes over:
+
+    bundle exec rake voctoweb:external_videos:check
+
 #### Authentik SSO for the admin backend
 
 ActiveAdmin login also supports SSO via [Authentik](https://goauthentik.io) using OpenID Connect. To enable it:

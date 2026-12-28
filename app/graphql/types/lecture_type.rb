@@ -44,6 +44,11 @@ module Types
     field :slides, [ResourceType], "PDF slides, if provided", null: false
     field :files, ResourceType.connection_type, null: false
 
+    field :external_videos, [ExternalVideoType], "copies of the video on other hosts, best one first. Ask for consent before embedding them, this contacts the host", null: false
+    def external_videos
+      object.external_videos.select(&:available?)
+    end
+
     # field :thumbnail, Types::ImageType, null: true
     class LectureImageType < Types::BaseObject
       field :poster_url, UrlType, 'URL pointing to a preview/poster image of the event', null: true

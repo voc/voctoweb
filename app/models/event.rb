@@ -12,6 +12,7 @@ class Event < ApplicationRecord
   has_many :video_recordings, -> {
     where(html5: true, mime_type: MimeType::VIDEO)
   }, class_name: 'Recording'
+  has_many :external_videos, -> { ranked }, dependent: :destroy
 
   validates :conference, :slug, :title, :guid, :original_language, presence: true
   validates :slug, format: { with: %r{\A[^/]+\z} }
@@ -23,13 +24,14 @@ class Event < ApplicationRecord
 
   serialize :persons, type: Array, coder: YAML
 
-  # get all Events of a Conference with at least one Recording
+  # get all Events of a Conference with at least one Recording or a video on another host
   scope :recorded_at, ->(conference) {
     # reuse conference so using event.conference does not trigger a query
     conference
       .events
       .includes(:recordings)
-      .where.not(recordings: { id: nil })
+      .where(id: Recording.select(:event_id))
+      .or(conference.events.includes(:recordings).where(id: ExternalVideo.available.select(:event_id)))
   }
   scope :released, -> { where('release_date IS NOT NULL').order('release_date desc') }
   scope :published, -> { where('release_date IS NOT NULL') }
@@ -68,7 +70,7 @@ class Event < ApplicationRecord
   end
 
   def self.ransackable_associations(*)
-    %w[conference recordings video_recordings]
+    %w[conference recordings video_recordings external_videos]
   end
 
   def generate_guid

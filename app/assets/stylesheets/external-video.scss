@@ -1,0 +1,101 @@
+// Two-click player for videos on other hosts, used by application.scss and embed.scss
+
+.external-videos,
+.external-video,
+.external-video-media {
+  width: 100%;
+  height: 100%;
+}
+
+.external-video {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: #171717 center / contain no-repeat;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.external-video-consent {
+  max-width: 34em;
+  margin: auto;
+  padding: 1em 1.5em;
+  border-radius: .5em;
+  background: rgba(0, 0, 0, .85);
+  color: #fff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+
+  p {
+    margin: 0 0 .75em;
+  }
+
+  a,
+  .btn-link {
+    color: #a5b4fc;
+    text-decoration: underline;
+  }
+
+  .btn-link {
+    padding: 0;
+    margin-left: 1em;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    padding: .5em 1.25em;
+    border: 0;
+    border-radius: .25em;
+    background: #4f46e5;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .external-video-remember {
+    display: block;
+    margin-bottom: .75em;
+    font-weight: normal;
+  }
+
+  .external-video-links {
+    margin-bottom: 0;
+  }
+}
+
+.external-video-loaded .external-video-consent {
+  display: none;
+}
+
+.external-video-media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.external-video-forget {
+  position: absolute;
+  top: .5em;
+  right: .5em;
+  opacity: .75;
+
+  &:hover,
+  &:focus {
+    opacity: 1;
+  }
+}

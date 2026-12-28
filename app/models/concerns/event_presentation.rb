@@ -40,6 +40,8 @@ module EventPresentation
       File.join(Settings.static_url, conference.images_path, poster_filename).freeze
     elsif relive_present?
       relive['thumbnail'].freeze
+    else
+      external_preview_url
     end
   end
 
@@ -51,7 +53,7 @@ module EventPresentation
     elsif relive_present?
       relive['thumbnail'].freeze
     else
-      conference.logo_url.freeze
+      external_preview_url || conference.logo_url.freeze
     end
   end
 
@@ -160,6 +162,24 @@ module EventPresentation
   def playlist
     related_ids = related_event_ids(20)
     [self] + Event.where(id: related_ids).includes(:conference).to_a
+  end
+
+  # Videos on other hosts, best copy first. Our own recordings always win.
+  def playable_external_videos
+    return [] if recordings.video.present?
+
+    external_videos.select(&:available?)
+  end
+
+  # Our copy of the preview image of an external video
+  def external_preview_url
+    path = playable_external_videos.filter_map(&:preview_url).first
+    "#{Settings.frontend_url}#{path}".freeze if path
+  end
+
+  # Only the preliminary stream recording is there, neither a final release nor an external video
+  def only_relive_present?
+    relive_present? && recordings.video.blank? && playable_external_videos.empty?
   end
 
   # Check if event has relive metadata

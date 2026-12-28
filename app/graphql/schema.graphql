@@ -163,6 +163,58 @@ An ISO 8601-encoded datetime
 scalar DateTime
 
 """
+A video which is hosted somewhere else. Ask for consent before loading embedUrl or files, both contact a third party.
+"""
+type ExternalVideo {
+  """
+  duration in seconds
+  """
+  duration: Int
+
+  """
+  Player page for an iframe
+  """
+  embedUrl: URL
+
+  """
+  Video and subtitle files, if the provider has no player page
+  """
+  files: [ExternalVideoFile!]!
+
+  """
+  The host to name when asking for consent
+  """
+  host: String!
+
+  """
+  encoded as ISO 639-2
+  """
+  language: String
+  license: String
+
+  """
+  Preview image, served by us
+  """
+  previewUrl: URL
+
+  """
+  Either `peertube` or `file`
+  """
+  provider: String!
+
+  """
+  The original page, or file, to link to
+  """
+  url: URL!
+}
+
+type ExternalVideoFile {
+  label: String
+  mimeType: String!
+  url: URL!
+}
+
+"""
 An image e.g. logo or banner, with basic metadata
 """
 type Image {
@@ -311,6 +363,11 @@ type Lecture {
   The lecture recording duration in seconds
   """
   duration: Int
+
+  """
+  copies of the video on other hosts, best one first. Ask for consent before embedding them, this contacts the host
+  """
+  externalVideos: [ExternalVideo!]!
   files(
     """
     Returns the elements in the list that come after the specified cursor.

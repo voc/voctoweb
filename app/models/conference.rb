@@ -49,7 +49,8 @@ class Conference < ApplicationRecord
     where('(streaming ->> :key)::boolean', key: 'isCurrentlyStreaming')
   }
 
-  # Conferences that have at least one recorded event (i.e. with a recording).
+  # Conferences that have at least one recorded event (i.e. with a recording or
+  # an available external video).
   # Note: distinct from .with_events above, which filters on released events
   # (event_last_released_at) which may not have any associated recordings.
   scope :with_recorded_events, -> { where('downloaded_events_count > 0') }
@@ -170,7 +171,7 @@ class Conference < ApplicationRecord
   end
 
   def update_downloaded_count!
-    update_column :downloaded_events_count, Event.recorded_at(self).to_a.size
+    update_column :downloaded_events_count, Event.recorded_at(self).reorder(nil).count
   end
 
   def recordings_url
