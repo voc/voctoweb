@@ -85,8 +85,7 @@ class UpdateRelatedEvents
       event = Event.find(id)
       next unless event
 
-      event.metadata['related'] ||= {}
-      event.metadata['related'].merge!(edges)
+      event.metadata['related'] = edges
       # skip callbacks
       event.update_columns(metadata: event.metadata)
     end
