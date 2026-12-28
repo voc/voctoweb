@@ -1,0 +1,71 @@
+<%= form_tag peertube_import_admin_conference_path(@conference), method: :get do %>
+  <fieldset class="inputs">
+    <legend><span>PeerTube playlists, channels or videos</span></legend>
+    <div style="padding: 10px">
+      <%= text_area_tag :sources, @sources, rows: 6, style: 'width: 95%; font-family: monospace',
+                        placeholder: 'https://peertube.example/w/p/… | 2026-09-12 | Main hall' %>
+      <p>
+        One per line. Day and room are optional, use them for playlists of a single track.
+        If there are several copies of a talk, the source listed first is shown by default.
+        Hosts have to be enabled under <%= link_to 'External Video Hosts', admin_external_video_hosts_path %>.
+      </p>
+      <%= submit_tag 'Preview', name: nil %>
+    </div>
+  </fieldset>
+<% end %>
+
+<% if @rows %>
+  <% options = @entries.sort_by { |entry| [entry.date.to_s, entry.title] }.map do |entry|
+       [[entry.day, entry.title, entry.persons.to_a.join(', ').presence].compact.join(' – ').truncate(140), entry.guid]
+     end %>
+  <% unsafe = @rows.count { |row| row.imported.nil? && !row.match.safe } %>
+  <p>
+    <%= pluralize(@rows.size, 'video') %>, <%= pluralize(@entries.size, 'talk') %>,
+    <strong><%= pluralize(unsafe, 'video') %> to decide on</strong>. Only clear matches are preselected.
+  </p>
+
+  <%= form_tag peertube_import_admin_conference_path(@conference), method: :post do %>
+    <%= hidden_field_tag :sources, @sources, id: nil %>
+    <table class="index_table index">
+      <thead><tr><th>Video</th><th>Min</th><th>Status</th><th>Talk</th></tr></thead>
+      <tbody>
+        <% @rows.each_with_index do |row, index| %>
+          <tr class="<%= index.even? ? 'odd' : 'even' %>">
+            <td>
+              <%= link_to row.video.title, row.video.url, target: '_blank', rel: 'noopener noreferrer' %><br>
+              <small><%= row.video.host %></small>
+            </td>
+            <td><%= (row.video.duration.to_i / 60.0).round %></td>
+            <td>
+              <% if row.imported %>
+                <span class="status_tag yes">imported</span>
+              <% elsif !row.allowed %>
+                <span class="status_tag no">host not enabled</span>
+              <% elsif row.match.safe %>
+                <span class="status_tag yes">match</span>
+              <% else %>
+                <span class="status_tag">check</span>
+              <% end %>
+            </td>
+            <td>
+              <% selected = row.imported ? nil : (row.match.entry.guid if row.match.safe) %>
+              <% suggestion = row.match.entry unless row.match.safe || row.imported %>
+              <% if row.allowed %>
+                <%= select_tag "mapping[#{row.video.key}]",
+                               options_for_select([["Create a new event from the video", PeertubeImport::NEW_EVENT]] + options, selected),
+                               id: "mapping-#{index}", include_blank: row.imported ? 'keep as it is' : 'skip',
+                               'aria-label': "Talk for #{row.video.title}", style: 'max-width: 600px' %>
+              <% end %>
+              <% if row.imported %>
+                <br><small>now: <%= link_to row.imported.event.title, admin_event_path(row.imported.event) %></small>
+              <% elsif suggestion %>
+                <br><small>best guess: <%= suggestion.title %></small>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p style="margin-top: 1em"><%= submit_tag 'Import selected videos' %></p>
+  <% end %>
+<% end %>

@@ -237,6 +237,19 @@ class Languages
       LANGUAGES[lang].nil? ? lang : LANGUAGES[lang][0]
     end
 
+    # accepts tags with a region as well, e.g. de-AT
+    def from_iso_639_1(lang)
+      code = lang.to_s.downcase.tr('_', '-')
+      return if code.empty?
+      return code if LANGUAGES.key?(code)
+
+      [code, code.split('-').first].each do |candidate|
+        found, = LANGUAGES.find { |_, (short, _)| short == candidate }
+        return found if found
+      end
+      nil
+    end
+
     def to_string(lang)
       LANGUAGES[lang].nil? ? lang : LANGUAGES[lang][1]
     end
