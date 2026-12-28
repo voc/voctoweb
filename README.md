@@ -384,6 +384,12 @@ end
 
 Login as user `admin@example.org` with password `media123`. Change these values after the first login.
 
+#### Archive a schedule
+
+Schedules, slides and images of an event often disappear with the system they come from. This stores the last downloaded schedule of a conference with all files it refers to. It can be run again to fetch what is missing:
+
+    bundle exec rake voctoweb:schedule:archive[40c3,/srv/archive/40c3]
+
 #### Authentik SSO for the admin backend
 
 ActiveAdmin login also supports SSO via [Authentik](https://goauthentik.io) using OpenID Connect. To enable it:

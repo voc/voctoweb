@@ -47,6 +47,17 @@
     <% end %>
   </div>
 
+  <% if @preview[:do_not_record].any? %>
+    <div style="padding:12px 16px;margin-bottom:20px;border:1px solid #932419;border-radius:4px;background:#fdeeec;color:#932419">
+      <strong>The schedule says not to record these events, but they are published here:</strong>
+      <ul style="margin:8px 0 0">
+        <% @preview[:do_not_record].each do |event| %>
+          <li><%= link_to event.title, admin_event_path(event) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <%# ── Persons ──────────────────────────────────────────────────────────── %>
   <% new_persons    = @preview[:person_changes].select { |c| c.status == :create } %>
   <% update_persons = @preview[:person_changes].select { |c| c.status == :update && c.field_changes.any? } %>
@@ -82,6 +93,9 @@
                 <% end %>
               </td>
               <td style="padding:8px 12px;color:#555;font-size:12px">
+                <% if c.namesakes.positive? %>
+                  <div style="color:#b07800">⚠ <%= pluralize(c.namesakes, 'person') %> with this name already here, merge them after the import if they are the same</div>
+                <% end %>
                 <% if c.status == :create %>
                   <% [:public_name, :avatar_url, :description].each do |f| %>
                     <% val = c.attrs[f].presence %>

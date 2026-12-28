@@ -13,20 +13,18 @@ module FahrplanUpdater
   # update event attributes from schedule XML
   def update_event_info(info)
     self.title = info.delete(:title)
+    # schedule2 has no numeric ids, keep the one we got from an earlier schedule
     id = info.delete(:id)
-    self.metadata[:remote_id] = id
+    self.metadata = (metadata || {}).merge('remote_id' => id) if id.present?
     # fallback to link schedule url based link generation, when not set in fahrplan
-    if info.key?('link')
-      info.delete(:link)
-      self.link = get_event_url(id)
-    end
+    self.link = info.delete(:link).presence || get_event_url(id) || link
     update info
   end
 
   private
 
   def get_event_url(id)
-    return unless conference.schedule_url.present?
+    return unless id.present? && conference.schedule_url&.end_with?('schedule.xml')
 
     conference.schedule_url.sub('schedule.xml', "events/#{id}.html").freeze
   end

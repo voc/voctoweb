@@ -71,6 +71,12 @@ ActiveAdmin.register Event do
       column :url
     end
 
+    table_for e.links do
+      column('Links') { |link| link_to link.name || link.url, link.url, rel: 'noopener noreferrer' }
+      column 'type', &:link_type
+      column 'service', &:service
+    end
+
     table_for e.recordings.video.order('filename ASC') do
       column 'Video recordings' do |recording|
         link_to recording.filename, [:admin, recording]

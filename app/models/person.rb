@@ -30,7 +30,12 @@ class Person < ApplicationRecord
     joins(:person_identifiers).find_by!(person_identifiers: { guid: param })
   end
 
-  # Merge this person into target: moves identifiers and participations, then destroys self.
+  # Other people with the same name, who may or may not be the same person
+  def namesakes
+    Person.where(name: name).where.not(id: id)
+  end
+
+  # Merge this person into target: moves identifiers, links and participations, then destroys self.
   # Skips participant records that would duplicate an existing (target, event) pair.
   def merge_into!(target)
     raise ArgumentError, 'Cannot merge a person into itself' if target == self
@@ -40,6 +45,11 @@ class Person < ApplicationRecord
       participations.each do |p|
         p.update!(person_id: target.id) unless target.participations.exists?(event_id: p.event_id)
       end
+      links.each do |link|
+        link.update!(linkable: target) unless target.links.exists?(url: link.url)
+      end
+      # destroy! would take everything along which is still cached here
+      reload
       destroy!
     end
   end
