@@ -13,9 +13,14 @@
 
     = yield :head
 
-    - unless @conference.nil? ||  @conference.custom_css.nil?
+    - if SiteSettings.current.custom_css.present?
       %style
-        = @conference.try(:custom_css).html_safe
+        = SiteSettings.current.custom_css.html_safe
+
+    - custom_css = @conference&.custom_css.presence || SiteSettings.current.global_conference_theme&.custom_css
+    - if custom_css.present?
+      %style
+        = custom_css.html_safe
 
   %body{:class => content_for(:body_class), data: {mejs_controls_svg: asset_path('mejs-controls.svg'), mejs_skip_back_svg: asset_path('mejs-skip-back.svg'), mejs_jump_forward_svg: asset_path('mejs-jump-forward.svg')}}
     = render partial: 'frontend/shared/navbar'

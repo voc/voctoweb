@@ -3,7 +3,7 @@ ActiveAdmin.register SiteSettings do
 
   actions :all, except: [:new, :destroy]
 
-  permit_params :promoted_banner_url, :live_banner_url, :logo_url, :logo_alt
+  permit_params :promoted_banner_url, :live_banner_url, :logo_url, :logo_alt, :global_conference_theme_id, :custom_css
 
   # Singleton: route everything to the one row.
   controller do
@@ -43,6 +43,15 @@ ActiveAdmin.register SiteSettings do
               label: 'Logo alt text',
               hint: 'For accessiblity, set when the logo is noticeably different from the default.' \
                     "Default: \"#{SiteSettings::DEFAULT_LOGO_ALT}\"."
+    end
+    f.inputs 'Theme' do
+      f.input :global_conference_theme,
+              label: 'Apply global conference theme',
+              collection: Conference.with_custom_css.order(:acronym).pluck(:acronym, :id),
+              hint: 'Uses the custom CSS of this conference on every page that has no custom CSS of its own.'
+      f.input :custom_css,
+              label: 'Custom CSS',
+              hint: 'Included on every page, before any conference custom CSS.'
     end
     f.actions do
       f.action :submit, label: 'Save'

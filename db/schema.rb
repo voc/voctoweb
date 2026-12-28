@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -190,11 +190,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
 
   create_table "site_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.text "custom_css"
+    t.integer "global_conference_theme_id"
     t.string "live_banner_url"
     t.string "logo_alt"
     t.string "logo_url"
     t.string "promoted_banner_url"
     t.datetime "updated_at", null: false
+    t.index ["global_conference_theme_id"], name: "index_site_settings_on_global_conference_theme_id"
   end
 
   create_table "web_feeds", force: :cascade do |t|
@@ -206,4 +209,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
   end
 
   add_foreign_key "conferences", "conferences", column: "parent_id", on_delete: :nullify
+  add_foreign_key "site_settings", "conferences", column: "global_conference_theme_id", on_delete: :nullify
 end
