@@ -240,6 +240,14 @@ You can now reach the voctoweb frontend at `http://localhost.c3voc.de/`. The bac
 
 The whole application directory is mounted into the containers, so all changes you make to the files are reflected inside the application automatically. To run commands inside the voctoweb container, run `docker compose run voctoweb $COMMAND`. If you ever need to rebuild the containers (because of new dependencies, for example), run the `docker compose build` command again.
 
+JavaScript and CSS are bundled with esbuild and sass into `app/assets/builds/`, which is not checked in. `bin/docker-dev-up` builds them once; after changing anything under `app/javascript/` or `app/assets/stylesheets/` (or `package.json`), rebuild them with:
+
+```bash
+docker compose run voctoweb sh -c 'pnpm install && pnpm run build && pnpm run build:css'
+```
+
+The container keeps its own `node_modules` in a named Docker volume, so a `node_modules` directory built on the host (macOS, for example) is not used inside the Linux container. Remove it with `docker compose down -v` if you ever need a clean reinstall.
+
 Image and video files in `docker/content` are tried first, if missing live data from media.ccc.de is used.
 
 ## Install for Production
@@ -311,6 +319,23 @@ Backend-Login:
   Username: admin@example.org
   Password: media123
 ```
+
+### Staging Environment
+
+The staging instance runs at <https://media.test.c3voc.de> (host `app.media.test.c3voc.de`) and is deployed with Capistrano by the `Deploy staging` GitHub Action (`.github/workflows/deploy.yml`).
+
+Pushing to a branch alone does **not** deploy anything, not even to the `staging` branch. That push only runs the tests and builds the `ghcr.io/voc/voctoweb:dev` container image. Staging is deployed in one of two ways:
+
+* **Label a pull request with `deploy`.** After the tests pass, the PR's head branch is deployed. The label is then removed from all other open PRs, so it always marks the PR that is currently on staging.
+* **Run the workflow manually** with any branch as `ref`, from the Actions tab or with:
+
+  ```
+  gh workflow run deploy.yml -R voc/voctoweb -f ref=<branch>
+  ```
+
+  If an open PR exists for that branch, it gets the `deploy` label.
+
+Staging holds one branch at a time, so check which PR has the `deploy` label before you replace what's on it.
 
 ### Production Deployment Notes
 

@@ -3,6 +3,9 @@
 -# be aware that this partial is used for the event page AND for the oembed code
 
 %video.video{controls: 'controls', 'data-id' => event.id, poster: event.poster_url, width: width, height: height, preload: 'metadata', 'data-timeline' => (event.timelens_present? ? event.timeline_url : nil)}
+  :javascript
+    document.currentScript.parentNode.preload = 'none';
+
   - event.videos_sorted_by_language.each do |recording|
     %source{type: recording.mime_type, src: h(recording.url), data: { lang: recording.language, quality: recording.quality_label }, title: recording.label}
 

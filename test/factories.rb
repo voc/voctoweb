@@ -220,6 +220,11 @@ FactoryBot.define do
     password { 'admin123' }
   end
 
+  factory :organisation do
+    sequence(:name) { |n| "Organisation #{n}" }
+    url { 'https://example.org' }
+  end
+
   factory :news do
     title { 'MyString' }
     body { 'MyText <b>bold</b> most html allowed.' }

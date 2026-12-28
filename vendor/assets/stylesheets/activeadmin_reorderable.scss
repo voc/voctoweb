@@ -1,0 +1,12 @@
+// Copy from the activeadmin_reorderable gem. Expects the ActiveAdmin mixins to be imported already.
+.aa-reorderable {
+  .reorder-handle {
+    cursor: move;
+
+    @include light-button;
+  }
+
+  .dragged-row {
+    opacity: 0;
+  }
+}
