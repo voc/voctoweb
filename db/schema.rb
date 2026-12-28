@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -138,6 +138,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.index ["title"], name: "index_events_on_title"
   end
 
+  create_table "fediverse_instances", force: :cascade do |t|
+    t.string "host", null: false
+    t.string "client_id", null: false
+    t.string "client_secret", null: false
+    t.string "redirect_uri", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["host"], name: "index_fediverse_instances_on_host", unique: true
+  end
+
   create_table "links", force: :cascade do |t|
     t.string "linkable_type", null: false
     t.bigint "linkable_id", null: false
@@ -150,6 +160,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.datetime "updated_at", null: false
     t.index ["linkable_type", "linkable_id", "url"], name: "index_links_on_linkable_type_and_linkable_id_and_url", unique: true
     t.index ["linkable_type", "linkable_id"], name: "index_links_on_linkable"
+  end
+
+  create_table "login_tokens", force: :cascade do |t|
+    t.string "digest", null: false
+    t.string "email", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["digest"], name: "index_login_tokens_on_digest", unique: true
+    t.index ["email"], name: "index_login_tokens_on_email"
   end
 
   create_table "news", id: :serial, force: :cascade do |t|
@@ -201,6 +221,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.index ["name"], name: "index_people_on_name"
     t.index ["public_name"], name: "index_people_on_public_name"
     t.index ["uuid"], name: "index_people_on_uuid", unique: true
+  end
+
+  create_table "person_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "person_id", null: false
+    t.string "state", default: "pending", null: false
+    t.string "granted_via"
+    t.text "message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["person_id"], name: "index_person_accesses_on_person_id"
+    t.index ["state"], name: "index_person_accesses_on_state"
+    t.index ["user_id", "person_id"], name: "index_person_accesses_on_user_id_and_person_id", unique: true
+    t.index ["user_id"], name: "index_person_accesses_on_user_id"
   end
 
   create_table "person_identifiers", force: :cascade do |t|
@@ -255,6 +289,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "user_identities", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false, comment: "fediverse: username@host of the server that confirmed it, email: address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "uid"], name: "index_user_identities_on_provider_and_uid", unique: true
+    t.index ["user_id"], name: "index_user_identities_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name"
+    t.datetime "last_login_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "web_feeds", force: :cascade do |t|
     t.string "key"
     t.string "kind"
@@ -266,5 +317,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   add_foreign_key "conferences", "conferences", column: "parent_id", on_delete: :nullify
   add_foreign_key "participations", "events"
   add_foreign_key "participations", "people"
+  add_foreign_key "person_accesses", "people", on_delete: :cascade
+  add_foreign_key "person_accesses", "users", on_delete: :cascade
   add_foreign_key "person_identifiers", "people"
+  add_foreign_key "user_identities", "users", on_delete: :cascade
 end

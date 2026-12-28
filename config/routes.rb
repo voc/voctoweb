@@ -89,6 +89,28 @@ Rails.application.routes.draw do
 
     get '/tags/:tag', to: 'tags#show', as: :tag
 
+    # Login for speakers, off by default
+    constraints(->(_) { ENV['SPEAKER_LOGIN'] == 'true' }) do
+      get '/login', to: 'logins#new', as: :login
+      post '/login/fediverse', to: 'logins#fediverse', as: :login_fediverse
+      get '/login/fediverse/callback', to: 'logins#fediverse_callback', as: :login_fediverse_callback
+      post '/login/email', to: 'logins#email', as: :login_email
+      get '/login/confirm', to: 'logins#confirm', as: :login_confirm
+      post '/login/confirm', to: 'logins#confirm_email'
+
+      get '/account', to: 'accounts#show', as: :account
+      delete '/account', to: 'accounts#destroy'
+      post '/account/logout', to: 'accounts#logout', as: :logout
+      delete '/account/identities/:id', to: 'accounts#remove_identity', as: :account_identity
+      resources :profiles, path: '/account/profiles', only: %i[edit update], constraints: { id: /\d+/ } do
+        member do
+          post :claim
+          post :import
+          post :merge
+        end
+      end
+    end
+
     get '/news.atom', to: 'news#index', defaults: { format: 'xml' }, as: :news
     get '/updates.rdf', to: 'feeds#updates', defaults: { format: 'xml' }
     get '/podcast-audio-only.xml', to: 'feeds#podcast_audio', defaults: { format: 'xml' }

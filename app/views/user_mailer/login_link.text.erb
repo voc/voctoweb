@@ -1,0 +1,7 @@
+Hello,
+
+open this link to log in to <%= Settings.frontend_host %>:
+
+<%= login_confirm_url(token: @token) %>
+
+It works once, within the next <%= LoginToken::LIFETIME.in_minutes.to_i %> minutes. If you did not ask for it, just ignore this mail.

@@ -390,6 +390,18 @@ Schedules, slides and images of an event often disappear with the system they co
 
     bundle exec rake voctoweb:schedule:archive[40c3,/srv/archive/40c3]
 
+#### Speaker login
+
+Speakers can log in to take care of their profile, with their Fediverse account (any server with the Mastodon API) or a link sent by mail. It is off by default, set these to enable it:
+
+    SPEAKER_LOGIN=true
+    DEVISE_FROM=<sender of the mails>
+    SMTP_HOST=<mail server>
+
+A user manages one or more people. The first access is granted at once if the account or address is already known from a trusted source, i.e. as link or email of the person. Everything else ends up under *Person Accesses* in the admin backend. Imports do not overwrite profiles somebody manages. This is separate from the login to the admin backend.
+
+The server registers itself as OAuth client on each Fediverse server on first use, and connects to servers visitors name. Only public addresses are allowed, without going through an HTTP proxy.
+
 #### Authentik SSO for the admin backend
 
 ActiveAdmin login also supports SSO via [Authentik](https://goauthentik.io) using OpenID Connect. To enable it:

@@ -35,6 +35,13 @@ ActiveAdmin.register_page 'Dashboard' do
           end
         end
 
+        pending = PersonAccess.pending.count
+        if pending.positive?
+          panel 'Speaker profiles' do
+            para link_to("#{pending} requests to manage a profile", admin_person_accesses_path(scope: 'pending'))
+          end
+        end
+
         panel 'Recent Conferences' do
           ul do
             Conference.recent(5).map do |conference|

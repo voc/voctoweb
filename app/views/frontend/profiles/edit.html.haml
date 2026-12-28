@@ -1,0 +1,48 @@
+- content_for :title, @person.name
+%main.container-fluid
+  %h1= @person.name
+  %p= link_to '← Your account', account_path
+  = render 'frontend/accounts/flash'
+
+  = form_with model: @person, scope: :person, url: profile_path(@person.id), method: :patch do |f|
+    .form-group
+      = f.label :public_name, 'Displayed name'
+      = f.text_field :public_name, class: 'form-control', placeholder: @person.name
+    .form-group
+      = f.label :description, 'About you'
+      = f.text_area :description, class: 'form-control', rows: 8
+    %h2 Links
+    - links = @person.links.to_a
+    = f.fields_for :links, links + [@person.links.build] do |l|
+      .row
+        .col-sm-4.form-group
+          = l.label :url, 'URL'
+          = l.url_field :url, class: 'form-control', placeholder: 'https://'
+        .col-sm-3.form-group
+          = l.label :name, 'Title'
+          = l.text_field :name, class: 'form-control'
+        .col-sm-3.form-group
+          = l.label :link_type, 'Type'
+          = l.select :link_type, { 'Website' => 'WEB', 'Blog' => 'BLOG', 'Fediverse' => 'ACTIVITYPUB', 'Other' => 'RELATED', 'Origin' => 'ORIGIN' }, {}, class: 'form-control'
+        - if l.object.persisted?
+          .col-sm-2.checkbox
+            = l.label :_destroy do
+              = l.check_box :_destroy
+              Remove
+    %p.help-block Save to add more links.
+    = f.submit 'Save', class: 'btn btn-primary'
+
+  %h2 Import from the hub
+  %p Export your profile in the congress hub, and upload the file here. The picture is not imported yet.
+  = form_tag import_profile_path(@person.id), multipart: true, class: 'form-inline' do
+    = label_tag :file, 'Export file', class: 'sr-only'
+    = file_field_tag :file, accept: 'application/json,.json', required: true, class: 'form-control'
+    = submit_tag 'Import', class: 'btn btn-default'
+
+  - if @others.any?
+    %h2 Merge
+    %p Several profiles of the same person can become one. This can not be undone.
+    = form_tag merge_profile_path(@person.id), class: 'form-inline', onsubmit: "return confirm('Merge the profiles?')" do
+      = label_tag :other_id, 'Profile', class: 'sr-only'
+      = select_tag :other_id, options_from_collection_for_select(@others, :id, :name), class: 'form-control'
+      = submit_tag 'Merge into this profile', class: 'btn btn-default'

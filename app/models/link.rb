@@ -13,7 +13,7 @@ class Link < ApplicationRecord
 
   acts_as_list scope: %i[linkable_type linkable_id], column: :order
 
-  validates :url,       presence: true, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]), message: 'must be a valid URL' }
+  validates :url,       presence: true, format: { with: %r{\Ahttps?://[^\s/]\S*\z}i, message: 'must be a valid URL' }
   validates :link_type, inclusion: { in: ALL_TYPES,  allow_blank: true }
   validates :service,   inclusion: { in: SERVICES,   allow_blank: true }
 

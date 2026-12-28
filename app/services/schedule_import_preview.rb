@@ -52,6 +52,8 @@ class ScheduleImportPreview
           new_val = attrs[field].presence
           next unless new_val
           old_val = existing.public_send(field)
+          next if old_val.present? && existing.managed?
+
           h[field] = [old_val, new_val] unless old_val.to_s == new_val.to_s
         end
         PersonChange.new(status: :update, attrs: attrs, existing: existing, field_changes: changes, namesakes: 0)

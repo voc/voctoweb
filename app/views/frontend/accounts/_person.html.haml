@@ -1,0 +1,5 @@
+%strong= person.public_name.presence || person.name
+- titles = person.events.map { |event| "#{event.title} (#{event.conference.acronym})" }
+- if titles.any?
+  %br
+  %small= titles.first(5).join(', ') + (titles.size > 5 ? ' …' : '')
