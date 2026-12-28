@@ -35,12 +35,23 @@ body {
   max-width: $max-width;
 }
 
+.btn-primary {
+  background-color: var(--surface-secondary-300);
+  border-color: var(--surface-secondary-300);
+
+  &:hover, &:focus, &:active, &.active,
+  &.active:hover, &.active:focus, &:active:hover, &:active:focus {
+    background-color: var(--surface-secondary-400);
+    border-color: var(--surface-secondary-400);
+  }
+}
+
 .btn-secondary {
-  background-color: var(--accent-secondary);
+  background-color: var(--surface-secondary-100);
   border-color: color-mix(in oklab, var(--accent-secondary) 70%, black);
 
   &:hover, &:focus, &:active {
-    background-color: var(--accent-secondary-hover);
+    background-color: var(--surface-secondary-200);
   }
 }
 
