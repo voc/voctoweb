@@ -53,6 +53,7 @@ class Conference < ApplicationRecord
   # Note: distinct from .with_events above, which filters on released events
   # (event_last_released_at) which may not have any associated recordings.
   scope :with_recorded_events, -> { where('downloaded_events_count > 0') }
+  scope :with_custom_css, -> { where.not(custom_css: [nil, '']) }
 
   validates :acronym, :slug, presence: true
   validates :acronym, :slug, uniqueness: true

@@ -5,15 +5,20 @@ class SiteSettings < ApplicationRecord
   DEFAULT_LOGO_ALT = 'media.ccc.de logo, a lucky cat holding a play icon'
   DEFAULT_BANNER_URL = 'https://static.media.ccc.de/media/promoted_bg.png'
 
+  # Change this when adding columns; records cached before the migration raise MissingAttributeError.
+  CACHE_KEY = 'site_settings/current/v2'
+
+  belongs_to :global_conference_theme, class_name: 'Conference', optional: true
+
   validate :promoted_banner_url_valid
   validate :live_banner_url_valid
   validate :logo_url_valid
 
   def self.current
-    Rails.cache.fetch('site_settings/current') { first_or_create! }
+    Rails.cache.fetch(CACHE_KEY) { first_or_create! }
   end
 
-  after_save { Rails.cache.delete('site_settings/current') }
+  after_save { Rails.cache.delete(CACHE_KEY) }
 
   def logo_alt_or_default
     logo_alt.presence || DEFAULT_LOGO_ALT
