@@ -26,6 +26,16 @@ ActiveAdmin.register Person do
       row :avatar_url
     end
 
+    if p.namesakes.exists?
+      panel 'Others with the same name' do
+        table_for p.namesakes.includes(:events) do
+          column(:name) { |other| link_to other.name, admin_person_path(other) }
+          column(:events) { |other| other.events.map(&:title).join(', ').truncate(200) }
+          column('') { |other| link_to 'Same person, merge…', merge_admin_person_path(p, target: other.id) }
+        end
+      end
+    end
+
     panel 'Identifiers' do
       reorderable_table_for p.person_identifiers do
         column :guid
@@ -114,6 +124,7 @@ ActiveAdmin.register Person do
   # GET /admin/people/:id/merge — select merge target
   member_action :merge, method: :get do
     @person = Person.find_by_param!(params[:id])
+    @namesakes = @person.namesakes.includes(:person_identifiers, :events)
     @candidates = Person.where.not(id: @person.id).order(:name)
   end
 
@@ -122,7 +133,7 @@ ActiveAdmin.register Person do
     @person = Person.find_by_param!(params[:id])
     target = Person.find(params[:target_person_id])
     @person.merge_into!(target)
-    redirect_to admin_person_path(target), notice: "Merged " #{@person.name}" into "#{target.name}"."
+    redirect_to admin_person_path(target), notice: "Merged “#{@person.name}” into “#{target.name}”."
   rescue ArgumentError => e
     redirect_to merge_admin_person_path(@person), alert: e.message
   end

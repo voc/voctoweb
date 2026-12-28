@@ -23,7 +23,7 @@ class LinkEnricher
     [%r{\Ahttps?://(www\.)?instagram\.com/},           'INSTAGRAM',  'WEB'],
     [%r{\Ahttps?://(www\.)?threads\.net/},             'THREADS',    'WEB'],
     [%r{\Ahttps?://(www\.)?(twitter\.com|x\.com)/},    'TWITTER',    'WEB'],
-    [%r{\Ahttps?://media\.ccc\.de/},                   'MEDIACCCDE', 'MEDIA'],
+    [%r{\Ahttps?://media\.ccc\.de/},                   'VOCTOWEB',   'MEDIA'],
   ].freeze
 
   ACTIVITYPUB_TYPES = [
