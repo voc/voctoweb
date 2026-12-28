@@ -40,5 +40,5 @@ body {
 }
 
 .alert {
-  border-radius: .5em;
+  border-radius: var(--radius-box);
 }

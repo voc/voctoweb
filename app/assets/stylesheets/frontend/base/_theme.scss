@@ -25,6 +25,11 @@
     --font-subheading: var(--font-heading);
     --font-digits: var(--font-sans-serif);
 
+    --radius-base: 0;
+    --radius-box: 0.5em;
+    --radius-button: 4px;
+    --radius-search: 48px;
+
     /* Set these to theme the page, separately for light and dark mode.
        The variables in the mixins below are derived from them. */
     --accent-light-primary: var(--indigo-500);
@@ -39,6 +44,9 @@
     --text-light-heading: rgba(0, 0, 0, 0.95);
     --text-light-secondary: rgba(0, 0, 0, 0.80);
     --text-light-muted: rgba(0, 0, 0, 0.65);
+    --text-light-link: color-mix(in oklab, var(--accent-light-primary) 75%, var(--text-light-primary));
+    --text-light-link-hover: color-mix(in oklab, var(--text-light-link) 80%, var(--text-light-primary));
+    --text-light-visited: color-mix(in oklab, var(--text-light-link) 85%, black);
 
     --accent-dark-primary: var(--indigo-500);
     --accent-dark-secondary: #b239ff;
@@ -52,6 +60,9 @@
     --text-dark-heading: rgba(255, 255, 255, 0.95);
     --text-dark-secondary: rgba(255, 255, 255, 0.80);
     --text-dark-muted: rgba(255, 255, 255, 0.65);
+    --text-dark-link: color-mix(in oklab, var(--accent-dark-primary) 75%, var(--text-dark-primary));
+    --text-dark-link-hover: color-mix(in oklab, var(--text-dark-link) 80%, var(--text-dark-primary));
+    --text-dark-visited: color-mix(in oklab, var(--text-dark-link) 85%, black);
 }
 
 @mixin accent-shades {
@@ -77,8 +88,9 @@
     --text-heading: var(--text-light-heading);
     --text-secondary: var(--text-light-secondary);
     --text-muted: var(--text-light-muted);
-    --text-link: var(--primary-400);
-    --text-visited: var(--primary-300);
+    --text-link: var(--text-light-link);
+    --text-link-hover: var(--text-light-link-hover);
+    --text-visited: var(--text-light-visited);
     --text-inverted: white;
 
     --border-50: var(--surface-50);
@@ -106,6 +118,9 @@
     --text-heading: var(--text-dark-heading);
     --text-secondary: var(--text-dark-secondary);
     --text-muted: var(--text-dark-muted);
+    --text-link: var(--text-dark-link);
+    --text-link-hover: var(--text-dark-link-hover);
+    --text-visited: var(--text-dark-visited);
 }
 
 html, .light {
@@ -129,6 +144,7 @@ body {
 
 a:link { color: var(--text-link); }
 a:visited { color: var(--text-visited); }
+a:hover { color: var(--text-link-hover); }
 
 h1, h2, h3, h4, h5, h6 {
     color: var(--text-heading);

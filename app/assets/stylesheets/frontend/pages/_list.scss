@@ -13,7 +13,7 @@ body.page-list {
       box-sizing: content-box;
       background: var(--neutral-50);
       padding: .5em;
-      border-radius: .5em;
+      border-radius: var(--radius-box);
       margin-top: .5em;
       
       max-height: 160px;
@@ -31,7 +31,7 @@ body.page-list {
 
     margin: .5em 0;
     padding: .5em;
-    border-radius: .5em;
+    border-radius: var(--radius-box);
 
     clear: both;
     background-color: var(--surface-100);

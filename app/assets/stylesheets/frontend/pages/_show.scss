@@ -29,7 +29,7 @@ body.page-show {
       } 
       margin-left: $padding-small-horizontal;
       margin-top: -$padding-large-horizontal;
-      border-radius: .5em;
+      border-radius: var(--radius-box);
     }
   }
 
@@ -100,7 +100,7 @@ body.page-show {
         height: 48px;
         padding: 0px;
         border: 0px;
-        border-radius: 5px;
+        border-radius: var(--radius-button);
 
         text-align: center;
 
