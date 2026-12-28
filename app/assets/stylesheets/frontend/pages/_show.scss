@@ -87,13 +87,13 @@ body.page-show {
       a, button {
         display: block;
         
-        background-color: var(--neutral-500);
-        color: var(--text-inverted);
+        background-color: var(--surface-secondary-100);
+        color: var(--text-on-secondary);
 
         text-decoration: none;
 
         &:hover {
-          background-color: var(--neutral-600);
+          background-color: var(--surface-secondary-200);
         }
 
         width: 48px;
@@ -180,20 +180,18 @@ body.page-show {
 
         .title { font-size: 19px; }
         .size {
-          color: $gray-lighter;
           font-weight: lighter;
           font-size: 13px;
         }
       }
     }
 
-    // this includes the subtitles button
     .btn {
-      background: $gray-light;
-      color: white;
+      background: var(--surface-secondary-100);
+      color: var(--text-on-secondary);
 
       &:hover {
-        background: color.adjust($gray-light, $lightness: 10%);
+        background: var(--surface-secondary-200);
       }
     }
 
@@ -210,6 +208,12 @@ body.page-show {
       .btn {
         float: left;
         margin: 5px;
+        background: $gray-light;
+        color: white;
+
+        &:hover {
+          background: color.adjust($gray-light, $lightness: 10%);
+        }
       }
       .btn.todo, .btn.draft {
         background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);

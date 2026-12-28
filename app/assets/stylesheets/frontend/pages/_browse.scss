@@ -21,7 +21,7 @@ body.page-browse {
     }
 
     &.folder {
-      background-color: var(--primary-200);
+      background-color: var(--surface-primary-200);
       color: var(--text-on-primary);
 
       .caption {
@@ -38,7 +38,7 @@ body.page-browse {
       }
 
       &:hover, &:focus, &:active {
-        background-color: var(--primary-100);
+        background-color: var(--surface-primary-300);
       }
     }
 
@@ -58,9 +58,9 @@ body.page-browse {
       }
 
       &:hover, &:focus, &:active {
-        color: var(--primary-200);
+        color: var(--text-light-link-hover);
         .caption {
-          background-color: var(--primary-200);
+          background-color: var(--surface-primary-200);
           color: var(--text-on-primary);
         }
       }
