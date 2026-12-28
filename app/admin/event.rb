@@ -129,7 +129,7 @@ ActiveAdmin.register Event do
     end
     f.inputs 'Meta' do
       f.input :promoted
-      f.input :promotion_disabled, :as => :boolean, label: 'Disable promotion', hint: 'blacklist event, so it does not get promoted to the start page'
+      f.input :promotion_disabled, :as => :boolean, label: 'Disable promotion', hint: 'blacklist event, so it does not get promoted to the start page or shown in any related events (postroll, related slider and playlist, API)'
     end
     f.actions
   end

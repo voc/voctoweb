@@ -37,6 +37,7 @@ class Event < ApplicationRecord
   scope :older, ->(date) { released.where('release_date < ?', date) }
   scope :recent, ->(n) { released.limit(n) }
   scope :promoted, ->(n) { where(promoted: true).order('updated_at DESC').limit(n) }
+  scope :promotion_disabled, -> { where("events.metadata->>'promotion_disabled' = 'true'") }
   scope :popular, ->(year) { where('date between ? and ?', "#{year}-01-01", "#{year}-12-31").order('view_count DESC') }
   scope :unpopular, ->(year) { where('date between ? and ?', "#{year}-01-01", "#{year}-12-31").order('view_count ASC') }
 
@@ -54,6 +55,7 @@ class Event < ApplicationRecord
   after_save { update_conference_downloaded_count if saved_change_to_conference_id? }
   after_save { conference.touch unless saved_change_to_view_count? }
   after_save { update_feeds unless saved_change_to_view_count? }
+  after_save :remove_from_related_when_promotion_disabled
   after_touch { conference.touch }
   after_destroy { |record| delete_related_from_other_events(record.id.to_s) }
   after_destroy { conference.update_last_released_at_column }
@@ -180,6 +182,13 @@ class Event < ApplicationRecord
     end
   end
 
+  def delete_related_from_other_events(id)
+    Event.where("metadata->'related' ? :value", value: id).each do |event|
+      event.metadata['related'].delete(id)
+      event.update_columns(metadata: event.metadata)
+    end
+  end
+
   # for elastic search
   def remote_id
     (metadata || {})['remote_id']
@@ -259,6 +268,14 @@ class Event < ApplicationRecord
   end
   private_class_method :recently_viewed_event_ids
 
+  def remove_from_related_when_promotion_disabled
+    before, after = saved_change_to_metadata
+    return unless after.is_a?(Hash) && after['promotion_disabled']
+    return if before.is_a?(Hash) && before['promotion_disabled']
+
+    RemoveFromRelatedWorker.perform_async(id)
+  end
+
   def update_conference_downloaded_count
     conference.update_downloaded_count!
     begin
@@ -293,12 +310,5 @@ class Event < ApplicationRecord
 
   def strip_prefix
     self.doi = doi.sub(/^https?:\/\/doi\.org\//, '') unless doi.nil?
-  end
-
-  def delete_related_from_other_events(id)
-    Event.where("metadata->'related' ? :value", value: id).each do |event|
-      event.metadata['related'].delete(id)
-      event.update_columns(metadata: event.metadata)
-    end
   end
 end

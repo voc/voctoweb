@@ -151,7 +151,8 @@ module EventPresentation
   end
 
   def next_from_conference(n)
-    events = conference.events.to_a
+    skipped_ids = conference.events.promotion_disabled.ids - [id]
+    events = conference.events.where.not(id: skipped_ids).to_a
     pos = events.index(self) + 1
     pos = 0 if pos >= events.count
     events[pos..pos + n - 1]

@@ -47,6 +47,8 @@ class UpdateRelatedEvents
   end
 
   def build_graph(related)
+    promotion_disabled_ids = Event.promotion_disabled.ids
+
     related.each do |recording_ids|
       # identifier is valid for 12 hours only, how many presentations can one human watch?
       next if recording_ids.size == 1 || recording_ids.size > 50
@@ -59,7 +61,7 @@ class UpdateRelatedEvents
                  @graph[event_id] = Hash.new { |h, v| h[v] = 0 }
                end
 
-        (event_ids-[event_id]).each { |id| node[id] +=1 }
+        (event_ids - [event_id] - promotion_disabled_ids).each { |id| node[id] +=1 }
       end
     end
 
