@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120003) do
     t.jsonb "streaming", default: {}
     t.string "title"
     t.datetime "updated_at", precision: nil
+    t.string "speakers_json_url"
+    t.text "speakers_json"
     t.index ["acronym"], name: "index_conferences_on_acronym"
     t.index ["parent_id"], name: "index_conferences_on_parent_id"
     t.index ["streaming"], name: "index_conferences_on_streaming", using: :gin
