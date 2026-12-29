@@ -7,6 +7,10 @@ body.page-list {
     .conference-title-container {
       display: flex;
       gap: 1em;
+
+      @media #{$xs-or-smaller} {
+        flex-wrap: wrap;
+      }
     }
 
     .logo {
