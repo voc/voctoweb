@@ -24,8 +24,10 @@ body.page-show {
     .thumbnail {
       float: right;
       img {
-        max-height: 90px;
+        height: 90px;
+        width: auto;
         max-width: 300px;
+        object-fit: contain;
       } 
       margin-left: $padding-small-horizontal;
       margin-top: -$padding-large-horizontal;
