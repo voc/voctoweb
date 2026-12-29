@@ -59,7 +59,7 @@ class Conference < ApplicationRecord
   validates :acronym, :slug, uniqueness: true
   validates :slug, format: { with: %r{\A\w[\w-]*(?:/[\w-]+)*\z} }
   validate :schedule_url_valid
-  validate :slug_reachable
+  #validate :slug_reachable
   validates :conference_type, inclusion: { in: TYPES.keys }, allow_blank: true
   validate :languages_known
   validate :parent_valid
