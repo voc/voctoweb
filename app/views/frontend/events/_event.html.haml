@@ -1,4 +1,5 @@
-- cache([event.conference, event]) do
+- player_anchor = local_assigns[:player_anchor]
+- cache([event.conference, event, player_anchor]) do
   .event-preview
-    = render partial: 'frontend/shared/event_thumb', locals: { event: event }
-    = render partial: 'frontend/shared/event_metadata', locals: { event: event, show_conference: false }
+    = render partial: 'frontend/shared/event_thumb', locals: { event: event, player_anchor: player_anchor }
+    = render partial: 'frontend/shared/event_metadata', locals: { event: event, show_conference: false, player_anchor: player_anchor }

@@ -43,6 +43,6 @@
 
     .event-previews
       - @language_filter.events.each do |event|
-        = render event
+        = render event, player_anchor: filter_player_anchor(@language_filter)
       - if @language_filter.events.empty?
         %p No talks available in this language.
