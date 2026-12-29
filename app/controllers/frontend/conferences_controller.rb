@@ -35,6 +35,8 @@ module Frontend
       else
         @events = @conference.events.includes(:conference).reorder(sort_param)
       end
+      @events = @events.select { |event| event.release_date || event.relive_present? }
+      @language_filter = LanguageFilter.new(@events, language: params[:language], track: params[:track])
 
       respond_to do |format|
         format.html { render :show }

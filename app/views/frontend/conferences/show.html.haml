@@ -33,12 +33,16 @@
     #sorting.btn-group.btn-group-sm.btn-group-justified
       - %w{name duration date view_count}.each do |sorting|
         - if @sorting == sorting
-          %a.btn.btn-primary.active{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting) }= sorting.gsub(/_/, ' ')
+          %a.btn.btn-primary.active{ href: conference_list_path(sort: sorting) }= sorting.gsub(/_/, ' ')
         - else
-          %a.btn.btn-primary{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting) }= sorting.gsub(/_/, ' ')
+          %a.btn.btn-primary{ href: conference_list_path(sort: sorting) }= sorting.gsub(/_/, ' ')
 
   - if @events.present?
+    - if @language_filter.languages.many? || @language_filter.language
+      = render partial: 'frontend/conferences/language_filter', locals: { filter: @language_filter }
+
     .event-previews
-      - @events.each do |event|
-        - if event.release_date or event.relive_present?
-          = render event
+      - @language_filter.events.each do |event|
+        = render event
+      - if @language_filter.events.empty?
+        %p No talks available in this language.

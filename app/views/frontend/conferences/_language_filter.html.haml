@@ -1,0 +1,15 @@
+%nav.language-filter{'aria-label': 'Filter by language'}
+  %ul.list-inline
+    %li Language
+    %li= filter_link 'All', conference_list_path(language: nil, track: nil), active: filter.language.nil?
+    - filter.languages.each do |code|
+      %li= filter_link Languages.to_string(code), conference_list_path(language: code, track: nil), count: filter.count(code), active: filter.language == code
+
+  - if filter.language
+    %ul.list-inline
+      %li Available as
+      %li= filter_link 'Any', conference_list_path(track: nil), count: filter.count(filter.language), active: filter.track.nil?
+      - Frontend::LanguageFilter::TRACKS.each do |track|
+        - count = filter.count(filter.language, track)
+        - if count.positive? || filter.track == track
+          %li= filter_link track.capitalize, conference_list_path(track: track), count: count, active: filter.track == track
