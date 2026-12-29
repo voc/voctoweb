@@ -18,6 +18,13 @@ body.page-list {
       
       max-height: 160px;
       max-width: 300px;
+      object-fit: contain;
+      align-self: flex-start;
+
+      // SVGs without width/height have no intrinsic size and would collapse to 0
+      &[src$=".svg" i] {
+        height: 160px;
+      }
     }
 
     #sorting {
