@@ -224,6 +224,7 @@ class Languages
     'kaa' => ['kaa', 'Karakalpak'],
     'lus' => ['lus', 'Mizo'],
     'scn' => ['scn', 'Sicilian'],
+    'srb' => ['sr', 'Serbian'],
 
     'orig' => ['', 'Original (different presenters using not the same languages, text not translated)'] # use only for subtiltes and not for audio or video recordings!
   }.freeze
