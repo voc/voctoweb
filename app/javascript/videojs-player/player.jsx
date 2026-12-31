@@ -6,6 +6,7 @@ import { setupCdnFallback } from "./cdn-fallback.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
+import { Timelens, timelineProps } from "./timelens.js";
 import "./player.css";
 
 // Replaces the source URLs in the config with those on the forced mirror, if any.
@@ -83,17 +84,18 @@ function ProgressiveVideo({ config }) {
   );
 }
 
-// TODO: time deep links, timelens, subtitles
+// TODO: time deep links, subtitles
 export function Player({ config: originalConfig }) {
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
   return (
     <MenusContext value={menus}>
       <VideoPlayer>
-        <VideoSkin>
+        <VideoSkin {...timelineProps(originalConfig.timeline)}>
           {config?.dash && <DashVideo config={config} onMenus={setMenus} />}
           {config && !config.dash && <ProgressiveVideo config={config} />}
         </VideoSkin>
+        {config?.thumbnails && <Timelens src={config.thumbnails} />}
       </VideoPlayer>
     </MenusContext>
   );

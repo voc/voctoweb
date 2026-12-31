@@ -1,0 +1,37 @@
+/* Thick seekbar made of the timeline image, for talks that have one. */
+.video-skin.has-timeline .media-time-slider {
+  --timeline-height: 32px;
+  border-radius: 4px;
+}
+
+.video-skin.has-timeline .media-time-slider .media-slider-track {
+  height: var(--timeline-height);
+  border-radius: 4px;
+  background: var(--timeline-image) center / 100% 100% no-repeat;
+  overflow: hidden;
+}
+
+/* The playhead shows the position, these would cover the image */
+.video-skin.has-timeline .media-time-slider .media-slider-track::before,
+.video-skin.has-timeline .media-time-slider .media-slider-buffer,
+.video-skin.has-timeline .media-time-slider .media-slider-fill {
+  display: none;
+}
+
+/* Playhead. The dark border keeps it visible on bright images. */
+.video-skin.has-timeline .media-time-slider .media-slider-thumb {
+  width: 4px;
+  height: calc(var(--timeline-height) + 6px);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 70%);
+  opacity: 1;
+  scale: 1;
+}
+
+/* Position under the pointer, a dot in the original skin */
+.video-skin.has-timeline .media-time-slider .media-slider-preview::before {
+  width: 2px;
+  height: var(--timeline-height);
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%);
+}

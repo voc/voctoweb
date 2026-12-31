@@ -11,6 +11,7 @@
     tracks: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
       { src: t.cors_url, kind: 'subtitles', language: t.language_iso_639_1, label: t.label, type: (t.mime_type == 'application/x-subrip' ? 'srt' : 'vtt') }
     end,
+    timeline: event.timeline_url,
     thumbnails: (event.timelens_present? ? event.thumbnails_url : nil)
   }
 %>
