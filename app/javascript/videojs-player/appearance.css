@@ -1,0 +1,22 @@
+/* The skin derives all its sizes from this unit (default 16px), and enlarges them
+   further in fullscreen. The timeline is twice as high, so 40px in large. */
+.video-skin[data-ui-scale="compact"] {
+  --media-scale-unit: 14px;
+}
+
+.video-skin[data-ui-scale="large"] {
+  --media-scale-unit: 20px;
+}
+
+/* Leave some room for the seekbar on phones */
+@container media-root (width < 32rem) {
+  .video-skin[data-ui-scale="large"] .video-controls-remaining-time-value {
+    display: none;
+  }
+}
+
+.appearance-menu-label {
+  padding: var(--media-spacing) calc(var(--media-spacing) * 2);
+  font-size: 0.85em;
+  color: var(--media-muted-foreground);
+}

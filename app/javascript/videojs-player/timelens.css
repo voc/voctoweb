@@ -1,6 +1,6 @@
 /* Thick seekbar made of the timeline image, for talks that have one. */
 .video-skin.has-timeline .media-time-slider {
-  --timeline-height: 32px;
+  --timeline-height: calc(var(--media-spacing) * 8);
   border-radius: 4px;
 }
 

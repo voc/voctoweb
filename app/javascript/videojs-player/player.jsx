@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
+import { AppearanceContext, useAppearance } from "./appearance.jsx";
 import { setupCdnFallback } from "./cdn-fallback.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
@@ -88,15 +89,22 @@ function ProgressiveVideo({ config }) {
 export function Player({ config: originalConfig }) {
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
+  const appearance = useAppearance();
+  const { thumbnails, timeline } = originalConfig;
   return (
-    <MenusContext value={menus}>
-      <VideoPlayer>
-        <VideoSkin {...timelineProps(originalConfig.timeline)}>
-          {config?.dash && <DashVideo config={config} onMenus={setMenus} />}
-          {config && !config.dash && <ProgressiveVideo config={config} />}
-        </VideoSkin>
-        {config?.thumbnails && <Timelens src={config.thumbnails} />}
-      </VideoPlayer>
-    </MenusContext>
+    <AppearanceContext value={{ ...appearance, hasTimelens: !!timeline }}>
+      <MenusContext value={menus}>
+        <VideoPlayer>
+          <VideoSkin
+            data-ui-scale={appearance.scale}
+            {...timelineProps(appearance.timelens && timeline)}
+          >
+            {config?.dash && <DashVideo config={config} onMenus={setMenus} />}
+            {config && !config.dash && <ProgressiveVideo config={config} />}
+          </VideoSkin>
+          {thumbnails && <Timelens src={thumbnails} />}
+        </VideoPlayer>
+      </MenusContext>
+    </AppearanceContext>
   );
 }
