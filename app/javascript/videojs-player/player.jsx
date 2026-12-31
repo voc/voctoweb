@@ -2,9 +2,41 @@ import { useEffect, useState } from "react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
+import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
 import "./player.css";
+
+// Replaces the source URLs in the config with those on the forced mirror, if any.
+// Returns null until they are resolved.
+function useMirroredConfig(config) {
+  const [mirror] = useState(forcedMirror);
+  const [resolved, setResolved] = useState(mirror ? null : config);
+
+  useEffect(() => {
+    if (!mirror) return;
+    let stale = false;
+    const resolve = async () => {
+      const dash = config.dash && (await resolveOnMirror(config.dash, mirror));
+      // DASH talks don't use the progressive files
+      const sources = dash
+        ? config.sources
+        : await Promise.all(
+            config.sources.map(async (s) => ({
+              ...s,
+              src: await resolveOnMirror(s.src, mirror),
+            })),
+          );
+      if (!stale) setResolved({ ...config, dash, sources });
+    };
+    resolve();
+    return () => {
+      stale = true;
+    };
+  }, [config, mirror]);
+
+  return resolved;
+}
 
 function DashVideo({ config, onMenus }) {
   const [adapter, setAdapter] = useState(null);
@@ -45,17 +77,15 @@ function ProgressiveVideo({ config }) {
 }
 
 // TODO: time deep links, timelens, subtitles, CDN fallback
-export function Player({ config }) {
+export function Player({ config: originalConfig }) {
+  const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
   return (
     <MenusContext value={menus}>
       <VideoPlayer>
         <VideoSkin>
-          {config.dash ? (
-            <DashVideo config={config} onMenus={setMenus} />
-          ) : (
-            <ProgressiveVideo config={config} />
-          )}
+          {config?.dash && <DashVideo config={config} onMenus={setMenus} />}
+          {config && !config.dash && <ProgressiveVideo config={config} />}
         </VideoSkin>
       </VideoPlayer>
     </MenusContext>
