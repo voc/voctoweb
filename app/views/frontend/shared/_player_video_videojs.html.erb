@@ -4,8 +4,8 @@
   dash = event.recordings.by_mime_type('application/dash+xml').first
   config = {
     dash: dash&.url,
-    sources: event.videos_sorted_by_language.map { |r| { src: r.url, type: r.mime_type } },
-    language: Languages.to_iso_639_1(event.original_language.split('-').first),
+    sources: event.videos_sorted_by_language.map { |r| { src: r.url, type: r.mime_type, language: r.language } },
+    languages: [Languages.to_iso_639_1(event.original_language.split('-').first)],
     poster: event.poster_url,
     subtitles: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
       { src: t.cors_url, language: t.language_iso_639_1, label: [t.language_label, ("(#{t.state})" unless t.state == 'complete')].compact.join(' '), srt: t.mime_type == 'application/x-subrip' }
