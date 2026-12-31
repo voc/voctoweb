@@ -26,10 +26,16 @@
   },
   "dependencies": {
     "@activeadmin/activeadmin": "3.5.2",
+    "@videojs/core": "10.10.0",
+    "@videojs/react": "10.10.0",
+    "@videojs/shaka-video": "10.10.0",
     "bootstrap-sass": "3.4.1",
+    "cn": "0.5.2",
     "jquery": "3.5.0",
     "jquery-ui": "^1.14.2",
     "jquery-ujs": "1.2.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "turbolinks": "^5.2.0"
   }
 }
