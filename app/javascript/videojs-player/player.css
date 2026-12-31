@@ -1,0 +1,5 @@
+/* Sizing comes from the .video.player wrapper, see _videoplayer.scss. */
+.videojs-player {
+  width: 100%;
+  height: 100%;
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
+import "./player.css";
 
 function DashVideo({ config }) {
   const [source] = useState({
