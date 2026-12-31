@@ -7,6 +7,7 @@ import { setupCdnFallback } from "./cdn-fallback.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
+import { SubtitleTracks } from "./subtitles.jsx";
 import { Timelens, timelineProps } from "./timelens.js";
 import "./play-artwork.css";
 import "./player.css";
@@ -72,7 +73,9 @@ function DashVideo({ config, onMenus }) {
       source={source}
       playsInline
       crossOrigin="anonymous"
-    />
+    >
+      <SubtitleTracks subtitles={config.subtitles} />
+    </ShakaVideo>
   );
 }
 
@@ -82,11 +85,12 @@ function ProgressiveVideo({ config }) {
       {config.sources.map(({ src, type }) => (
         <source key={src} src={src} type={type} />
       ))}
+      <SubtitleTracks subtitles={config.subtitles} />
     </Video>
   );
 }
 
-// TODO: time deep links, subtitles
+// TODO: time deep links
 export function Player({ config: originalConfig }) {
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});

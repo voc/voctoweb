@@ -8,8 +8,8 @@
     language: Languages.to_iso_639_1(event.original_language.split('-').first),
     poster: event.poster_url,
     title: event.title,
-    tracks: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
-      { src: t.cors_url, kind: 'subtitles', language: t.language_iso_639_1, label: t.label, type: (t.mime_type == 'application/x-subrip' ? 'srt' : 'vtt') }
+    subtitles: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
+      { src: t.cors_url, language: t.language_iso_639_1, label: [t.language_label, ("(#{t.state})" unless t.state == 'complete')].compact.join(' '), srt: t.mime_type == 'application/x-subrip' }
     end,
     timeline: event.timeline_url,
     thumbnails: (event.timelens_present? ? event.thumbnails_url : nil)

@@ -9,7 +9,7 @@
  * 
  * This uses some more modern JS
  */
-class SubtitleLoader {
+export class SubtitleLoader {
   /**
    * select all subtitle <track> elements, fetch their URL, convert to WebVTT,
    * and set the src to a blob: URL. The browser will load the subtitles
