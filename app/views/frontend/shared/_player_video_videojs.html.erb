@@ -3,6 +3,7 @@
 <%
   dash = event.recordings.by_mime_type('application/dash+xml').first
   config = {
+    eventId: event.id,
     dash: dash&.url,
     sources: event.videos_sorted_by_language.map { |r| { src: r.url, type: r.mime_type, language: r.language } },
     languages: [Languages.to_iso_639_1(event.original_language.split('-').first)],

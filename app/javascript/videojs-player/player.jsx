@@ -11,6 +11,7 @@ import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
 import { SubtitleTracks } from "./subtitles.jsx";
 import { Timelens, timelineProps } from "./timelens.js";
+import { ViewCounter } from "./view-counter.js";
 import "./play-artwork.css";
 import "./player.css";
 
@@ -116,6 +117,7 @@ export function Player({ config: originalConfig }) {
             {config && !config.dash && <ProgressiveVideo config={config} />}
           </VideoSkin>
           {thumbnails && <Timelens src={thumbnails} />}
+          {config && <ViewCounter config={config} />}
           {config && (
             <DeepLinks
               link={link}
