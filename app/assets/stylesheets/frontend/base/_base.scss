@@ -32,7 +32,7 @@ body {
 }
 
 .container, .container-fluid {
-  max-width: $max-width;
+  max-width: min(100%, $max-width);
 }
 
 .btn-primary {
