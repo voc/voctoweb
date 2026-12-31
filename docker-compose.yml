@@ -57,7 +57,9 @@ services:
       - bootstrap.memory_lock=true
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
       - http.cors.enabled=true
-      - http.cors.allow-origin=*
+      # ES 8 parses env overrides as YAML, where a bare * is an alias; the
+      # literal quotes have to reach the container
+      - 'http.cors.allow-origin="*"'
     ulimits:
       memlock:
         soft: -1
@@ -76,7 +78,7 @@ services:
   #   depends_on:
   #     - elasticsearch
   redis:
-    image: redis:6-alpine
+    image: redis:7-alpine
     ports:
       - "6379:6379"
   ssh-server:
