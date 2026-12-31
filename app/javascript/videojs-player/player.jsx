@@ -95,11 +95,11 @@ export function Player({ config: originalConfig }) {
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
   const appearance = useAppearance();
-  const { thumbnails, timeline } = originalConfig;
+  const { poster, thumbnails, timeline } = originalConfig;
   return (
     <AppearanceContext value={{ ...appearance, hasTimelens: !!timeline }}>
       <MenusContext value={menus}>
-        <VideoPlayer>
+        <VideoPlayer poster={poster ?? undefined}>
           <VideoSkin
             data-ui-scale={appearance.scale}
             {...timelineProps(appearance.timelens && timeline)}
