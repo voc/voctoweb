@@ -18,7 +18,7 @@ export function VideoStatusIndicators({ className, ...props }: VideoStatusIndica
         <VolumeIndicator />
         <StatusIndicator />
         <SeekIndicator />
-        <PlaybackStatusIndicator />
+        <PlaybackStatusIndicator className={'mejs__overlay-button'} />
       </div>
     </>
   );

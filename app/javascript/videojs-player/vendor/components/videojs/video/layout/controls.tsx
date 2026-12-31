@@ -28,8 +28,7 @@ export function DefaultVideoControls({ renderThumbnail }: DefaultVideoControlsPr
         <Controls.Group className={'video-controls-center'}>
           <SeekButton className={cn('video-controls-center-button', 'video-controls-center-seek')} seconds={-10} />
           <PlayButton
-            className={cn('video-controls-center-button', 'video-controls-center-play')}
-            iconClassName={'video-controls-center-play-icon'}
+            className={cn('video-controls-center-button', 'video-controls-center-play', 'mejs__overlay-button')}
           />
           <SeekButton className={cn('video-controls-center-button', 'video-controls-center-seek')} seconds={10} />
         </Controls.Group>

@@ -8,6 +8,7 @@ import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
 import { Timelens, timelineProps } from "./timelens.js";
+import "./play-artwork.css";
 import "./player.css";
 
 // Replaces the source URLs in the config with those on the forced mirror, if any.

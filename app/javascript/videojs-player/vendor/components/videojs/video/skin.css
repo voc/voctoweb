@@ -112,65 +112,10 @@
       }
     }
 
-    .video-controls-center-play {
-      background-color: var(--media-primary) !important;
-      width: auto !important;
-      height: auto !important;
-      padding: calc(var(--media-spacing) * 4) !important;
-      color: var(--media-primary-foreground) !important;
-      border-radius: 9999px !important;
-    }
-
-    @media (hover: hover) {
-      .video-controls-center-play:hover {
-        background-color: var(--media-primary) !important;
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        .video-controls-center-play:hover {
-          background-color: color-mix(in oklab, var(--media-primary) 85%, var(--media-primary-foreground)) !important;
-        }
-      }
-    }
-
-    .video-controls-center-play:focus-visible {
-      background-color: var(--media-primary) !important;
-    }
-
-    @supports (color: color-mix(in lab, red, red)) {
-      .video-controls-center-play:focus-visible {
-        background-color: color-mix(in oklab, var(--media-primary) 85%, var(--media-primary-foreground)) !important;
-      }
-    }
-
     @media (pointer: fine) {
       .video-controls-center-play[data-started]:not(:focus-visible) {
         pointer-events: none !important;
         opacity: 0 !important;
-      }
-    }
-
-    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-      .video-controls-center-play {
-        background-color: var(--media-primary) !important;
-      }
-    }
-
-    @container media-root (width < 22.5rem) {
-      .video-controls-center-play {
-        padding: calc(var(--media-spacing) * 3) !important;
-      }
-    }
-
-    .video-controls-center-play-icon {
-      width: calc(var(--media-icon-size, calc(var(--media-spacing) * 4.5)) * 1.5) !important;
-      height: calc(var(--media-icon-size, calc(var(--media-spacing) * 4.5)) * 1.5) !important;
-    }
-
-    @container media-root (width < 22.5rem) {
-      .video-controls-center-play-icon {
-        width: var(--media-icon-size, calc(var(--media-spacing) * 4.5)) !important;
-        height: var(--media-icon-size, calc(var(--media-spacing) * 4.5)) !important;
       }
     }
 

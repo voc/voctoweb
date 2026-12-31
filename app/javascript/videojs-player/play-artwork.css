@@ -1,0 +1,28 @@
+/* Our artwork instead of icons for the skin's center play button and for its
+   play/pause flash. The image comes from .mejs__overlay-button in
+   player-fixes.scss, which also hides the icons. Conferences can replace it with
+   --play-button-image or by overriding that class in their custom CSS.
+
+   The image is a sprite with the pause version above the play version. The
+   !important rules keep out the size and position meant for MediaElement. */
+.video-skin .mejs__overlay-button {
+  /* 100px at normal UI scale */
+  --artwork-size: calc(var(--media-spacing) * 25);
+  width: var(--artwork-size) !important;
+  height: var(--artwork-size) !important;
+  border-radius: 0;
+  backdrop-filter: none;
+  background-size: 100% 200% !important;
+  background-position: 0 100% !important;
+}
+
+.video-skin .media-play-button.mejs__overlay-button[data-started]:not([data-paused], [data-ended]),
+.video-skin .media-playback-status-indicator.mejs__overlay-button[data-status="pause"] {
+  background-position: 0 0 !important;
+}
+
+@container media-root (width < 22.5rem) {
+  .video-skin .mejs__overlay-button {
+    --artwork-size: calc(var(--media-spacing) * 18);
+  }
+}
