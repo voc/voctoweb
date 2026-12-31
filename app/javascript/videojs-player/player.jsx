@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
+import { setupCdnFallback } from "./cdn-fallback.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
@@ -50,6 +51,12 @@ function DashVideo({ config, onMenus }) {
     },
   });
 
+  // Not in the effect below, which would run after the manifest request started.
+  const attachAdapter = useCallback((adapter) => {
+    if (adapter?.engine) setupCdnFallback(adapter.engine);
+    setAdapter(adapter);
+  }, []);
+
   useEffect(() => {
     // TODO: fall back to the progressive files where Shaka is not supported
     if (!adapter?.engine) return;
@@ -58,7 +65,7 @@ function DashVideo({ config, onMenus }) {
 
   return (
     <ShakaVideo
-      mediaRef={setAdapter}
+      mediaRef={attachAdapter}
       source={source}
       playsInline
       crossOrigin="anonymous"
@@ -76,7 +83,7 @@ function ProgressiveVideo({ config }) {
   );
 }
 
-// TODO: time deep links, timelens, subtitles, CDN fallback
+// TODO: time deep links, timelens, subtitles
 export function Player({ config: originalConfig }) {
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
