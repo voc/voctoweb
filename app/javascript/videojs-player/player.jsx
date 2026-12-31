@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
+import { MenusContext } from "./option-menu.jsx";
+import { setupShakaMenus } from "./shaka-menus.js";
 import "./player.css";
 
-function DashVideo({ config }) {
+function DashVideo({ config, onMenus }) {
+  const [adapter, setAdapter] = useState(null);
   const [source] = useState({
     src: config.dash,
     engine: {
@@ -14,8 +17,21 @@ function DashVideo({ config }) {
       },
     },
   });
-  // TODO: fall back to the progressive files where Shaka is not supported
-  return <ShakaVideo source={source} playsInline crossOrigin="anonymous" />;
+
+  useEffect(() => {
+    // TODO: fall back to the progressive files where Shaka is not supported
+    if (!adapter?.engine) return;
+    return setupShakaMenus(adapter.engine, onMenus);
+  }, [adapter, onMenus]);
+
+  return (
+    <ShakaVideo
+      mediaRef={setAdapter}
+      source={source}
+      playsInline
+      crossOrigin="anonymous"
+    />
+  );
 }
 
 function ProgressiveVideo({ config }) {
@@ -30,15 +46,18 @@ function ProgressiveVideo({ config }) {
 
 // TODO: time deep links, timelens, subtitles, CDN fallback
 export function Player({ config }) {
+  const [menus, setMenus] = useState({});
   return (
-    <VideoPlayer>
-      <VideoSkin>
-        {config.dash ? (
-          <DashVideo config={config} />
-        ) : (
-          <ProgressiveVideo config={config} />
-        )}
-      </VideoSkin>
-    </VideoPlayer>
+    <MenusContext value={menus}>
+      <VideoPlayer>
+        <VideoSkin>
+          {config.dash ? (
+            <DashVideo config={config} onMenus={setMenus} />
+          ) : (
+            <ProgressiveVideo config={config} />
+          )}
+        </VideoSkin>
+      </VideoPlayer>
+    </MenusContext>
   );
 }

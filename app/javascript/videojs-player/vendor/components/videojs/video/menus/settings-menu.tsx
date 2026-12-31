@@ -1,20 +1,22 @@
 /** @jsxImportSource react */
 
+import { PipEnterIcon, SpeechIcon, SwitchesIcon } from '@videojs/react/icons';
 import type { ComponentProps } from 'react';
 
-import { AudioTrackMenu } from '@/components/videojs/ui/audio-track-menu';
 import { CaptionsSubmenu } from '@/components/videojs/ui/captions-submenu';
 import { PlaybackRateSubmenu } from '@/components/videojs/ui/playback-rate-submenu';
-import { QualityMenu } from '@/components/videojs/ui/quality-menu';
 import { SettingsMenu } from '@/components/videojs/ui/settings-menu';
+
+import { OptionMenu } from '../../../../../option-menu.jsx';
 
 export type VideoSettingsMenuProps = Omit<NonNullable<ComponentProps<typeof SettingsMenu>>, 'children'>;
 
 export function VideoSettingsMenu(props: VideoSettingsMenuProps = {}) {
   return (
     <SettingsMenu {...props}>
-      <QualityMenu />
-      <AudioTrackMenu />
+      <OptionMenu name="quality" label="Quality" icon={SwitchesIcon} />
+      <OptionMenu name="source" label="Source" icon={PipEnterIcon} />
+      <OptionMenu name="audio" label="Audio" icon={SpeechIcon} />
       <PlaybackRateSubmenu />
       <CaptionsSubmenu />
     </SettingsMenu>
