@@ -1,0 +1,20 @@
+<%# Experimental Video.js player (opt-in via ?player=videojs). Rendered by React,
+    see app/javascript/videojs-player/. %>
+<%
+  dash = event.recordings.by_mime_type('application/dash+xml').first
+  config = {
+    dash: dash&.url,
+    sources: event.videos_sorted_by_language.map { |r| { src: r.url, type: r.mime_type } },
+    language: Languages.to_iso_639_1(event.original_language.split('-').first),
+    poster: event.poster_url,
+    title: event.title,
+    tracks: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
+      { src: t.cors_url, kind: 'subtitles', language: t.language_iso_639_1, label: t.label, type: (t.mime_type == 'application/x-subrip' ? 'srt' : 'vtt') }
+    end,
+    thumbnails: (event.timelens_present? ? event.thumbnails_url : nil)
+  }
+%>
+<%= stylesheet_link_tag 'videojs-player' %>
+<%= javascript_include_tag 'videojs-player' %>
+
+<div class="videojs-player" data-config="<%= config.to_json %>"></div>
