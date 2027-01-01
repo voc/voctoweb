@@ -199,7 +199,8 @@ function parseVTT(vtt) {
             to = from_timestamp(matches[2]);
         } else if (/jpg/.test(line)) {
             // Parse a "cue payload" part.
-            const matches = line.match(/(.*)\?xywh=(.*),(.*),(.*),(.*)/);
+            // The standard is "#xywh=", but Timelens itself writes "?xywh=".
+            const matches = line.match(/(.*)[?#]xywh=(?:pixel:)?(.*),(.*),(.*),(.*)/);
 
             thumbnails.push({
                 from: from,
