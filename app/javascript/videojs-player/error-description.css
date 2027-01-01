@@ -1,0 +1,13 @@
+/* Bootstrap's heading and code styles don't fit, the skin has its own. */
+.videojs-player .media-dialog-title {
+  all: revert-layer;
+}
+
+.videojs-player .error-original {
+  display: block;
+  margin-top: calc(var(--media-spacing) * 2);
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.85em;
+}

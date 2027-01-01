@@ -10,3 +10,5 @@ Changes from upstream:
   and the play/pause flash get the class for our artwork, see `play-artwork.css`
 - `video/skin.css`: removed the colors and sizes of `.video-controls-center-play`
 - `ui/quality-menu.tsx`, `ui/audio-track-menu.tsx`: removed, replaced by `OptionMenu`
+- `ui/error-dialog.tsx`: uses our `ErrorDescription`, which explains the error and also shows
+  the original message

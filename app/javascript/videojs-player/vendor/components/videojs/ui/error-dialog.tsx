@@ -10,6 +10,7 @@ import '../styles/dialog.css';
 import { ErrorDialog as ErrorDialogPrimitive } from '@videojs/react';
 
 import { Button } from '@/components/videojs/ui/button';
+import { ErrorDescription } from '../../../../error-description.jsx';
 
 export function ErrorDialog() {
   return (
@@ -18,7 +19,7 @@ export function ErrorDialog() {
       <ErrorDialogPrimitive.Popup className={'media-dialog-popup'}>
         <div className={'media-dialog-content'}>
           <ErrorDialogPrimitive.Title className={'media-dialog-title'} />
-          <ErrorDialogPrimitive.Description className={'media-dialog-description'} />
+          <ErrorDescription className={'media-dialog-description'} />
         </div>
         <div className={'media-dialog-actions'}>
           <ErrorDialogPrimitive.Close render={<Button />} className={'media-dialog-close'} />
