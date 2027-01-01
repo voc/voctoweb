@@ -7,7 +7,7 @@ module ElasticsearchEvent
     include Elasticsearch::Model
     include Elasticsearch::Model::Callbacks unless ENV['SKIP_ELASTICSEARCH']
 
-    index_name "media-event-#{Rails.env}"
+    index_name ENV.fetch('ELASTICSEARCH_INDEX', "media-event-#{Rails.env}")
 
     def as_indexed_json(_options = {})
       as_json(

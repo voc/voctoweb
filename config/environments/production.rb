@@ -64,7 +64,12 @@ Rails.application.configure do
   # Use a different cache store in production.
   # config.cache_store = :mem_cache_store
   # https://guides.rubyonrails.org/caching_with_rails.html#activesupport-cache-rediscachestore
-  config.cache_store = :redis_cache_store, { url: 'redis://localhost:6379/0' }
+  config.cache_store =
+    if ENV['SKIP_REDIS']
+      [:file_store, Rails.root.join('tmp/cache/store')]
+    else
+      [:redis_cache_store, { url: ENV.fetch('REDIS_CACHE_URL', 'redis://localhost:6379/0') }]
+    end
   config.active_record.cache_versioning = false
 
   # Use a real queuing backend for Active Job (and separate queues per environment).
