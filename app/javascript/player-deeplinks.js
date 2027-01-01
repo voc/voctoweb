@@ -72,16 +72,22 @@ class PlayerDeepLinks {
 
   /**
    * Build the hash for the current position. Also include the subtitle if
-   * selected and the language if it differs from the default.
+   * selected and the language if it differs from the default. The time is left
+   * out at the end, such a link would only show the postroll.
    */
   static buildHash(node, media, srt, defaultLang) {
     var lang = PlayerDeepLinks.currentLang(node, media);
-    var withLang = lang && lang !== defaultLang;
-    var hash = (withLang ? '#l=' + lang + '&t=' : '#t=') + Math.round(media.currentTime);
-    if (srt) {
-      hash += '&s=' + srt;
+    var params = [];
+    if (lang && lang !== defaultLang) {
+      params.push('l=' + lang);
     }
-    return hash;
+    if (!(media.currentTime >= media.duration - 1)) {
+      params.push('t=' + Math.round(media.currentTime));
+    }
+    if (srt) {
+      params.push('s=' + srt);
+    }
+    return '#' + params.join('&');
   }
 }
 
