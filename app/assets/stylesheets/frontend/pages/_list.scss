@@ -31,6 +31,18 @@ body.page-list {
       margin: $padding-large-vertical 0;
       float: right;
     }
+
+    #language-filter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5em;
+      margin-top: $padding-large-vertical;
+
+      label {
+        margin: 0;
+      }
+    }
   }
 
   .event-preview {

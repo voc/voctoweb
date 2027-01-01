@@ -1,0 +1,10 @@
+%form#language-filter.form-inline{ action: conference_path(acronym: @conference.acronym), method: 'get' }
+  - if @tag
+    = hidden_field_tag :tag, @tag, id: nil
+  - if @sorting
+    = hidden_field_tag :sort, @sorting, id: nil
+  %label{ for: 'filter-lang' } Available in
+  = select_tag :lang, options_for_select(language_filter_options(@languages | [@language].compact), @language), include_blank: 'all languages', id: 'filter-lang', class: 'form-control input-sm'
+  %label.sr-only{ for: 'filter-via' } Kind of availability
+  = select_tag :via, options_for_select(language_filter_kinds, @via), id: 'filter-via', class: 'form-control input-sm'
+  %button.btn.btn-primary.btn-sm{ type: 'submit' } Filter

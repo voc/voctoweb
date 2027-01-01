@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -125,6 +125,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.string "title"
     t.datetime "updated_at", precision: nil
     t.integer "view_count", default: 0
+    t.string "audio_languages", default: [], null: false, array: true
+    t.string "subtitle_languages", default: [], null: false, array: true
+    t.index ["audio_languages"], name: "index_events_on_audio_languages", using: :gin
     t.index ["conference_id"], name: "index_events_on_conference_id"
     t.index ["guid"], name: "index_events_on_guid"
     t.index ["metadata"], name: "index_events_on_metadata", using: :gin
@@ -132,6 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.index ["slug", "id"], name: "index_events_on_slug_and_id"
     t.index ["slug"], name: "index_events_on_slug"
     t.index ["state"], name: "index_events_on_state"
+    t.index ["subtitle_languages"], name: "index_events_on_subtitle_languages", using: :gin
     t.index ["title"], name: "index_events_on_title"
   end
 

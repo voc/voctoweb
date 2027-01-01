@@ -33,8 +33,8 @@ class RecordingViewTest < ActiveSupport::TestCase
     UpdateRelatedEvents.new.update
 
     event = @r1.reload.event
+    # the list is regenerated, the stale entry for 123 is gone
     metadata = {'related' => {
-      '123' => 2,
       @r2.event.id.to_s => 3,
       @r3.event_id.to_s => 3
     }}

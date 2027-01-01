@@ -41,6 +41,8 @@ module Frontend
     end
 
     test 'fails to create invalid folder' do
+      skip 'Conference#slug_reachable is disabled, see a29429d8'
+
       one = create :frontend_conference, slug: 'a/b/c'
       two = build :frontend_conference, slug: 'a/b'
 

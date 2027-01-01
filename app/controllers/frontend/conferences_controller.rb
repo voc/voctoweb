@@ -7,6 +7,14 @@ module Frontend
       'view_count' => 'view_count desc'
     }.freeze
 
+    # how an event has to be available in the chosen language, first is default
+    LANGUAGE_SCOPES = {
+      'audio' => :spoken_in,
+      'original' => :originally_in,
+      'translation' => :translated_into,
+      'any' => :spoken_or_subtitled_in
+    }.freeze
+
     before_action :check_sort_param, only: %w(show)
 
     def all
@@ -29,12 +37,14 @@ module Frontend
 
     def show
       @conference = Conference.find_by!(acronym: params[:acronym]) unless @conference
+      events = @conference.events
       if params[:tag]
         @tag = params[:tag]
-        @events = @conference.events.includes(:conference).reorder(sort_param).select { |event| event.tags.include? @tag }
-      else
-        @events = @conference.events.includes(:conference).reorder(sort_param)
+        events = events.where('? = ANY (events.tags)', @tag)
       end
+
+      @languages = events.available_languages & Languages.selectable
+      @events = filter_by_language(events).includes(:conference).reorder(sort_param)
 
       respond_to do |format|
         format.html { render :show }
@@ -61,6 +71,14 @@ module Frontend
     # (event_last_released_at) which may not have any associated recordings.
     def conferences_with_events
       Conference.with_recorded_events
+    end
+
+    def filter_by_language(events)
+      @via = LANGUAGE_SCOPES.key?(params[:via]) ? params[:via] : LANGUAGE_SCOPES.keys.first
+      return events unless Languages.selectable.include?(params[:lang])
+
+      @language = params[:lang]
+      events.public_send(LANGUAGE_SCOPES[@via], @language)
     end
 
     def sort_param
