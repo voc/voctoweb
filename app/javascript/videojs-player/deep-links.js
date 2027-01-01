@@ -3,6 +3,19 @@ import { useMedia, usePlayer } from "@videojs/react";
 import { MenusContext } from "./option-menu.jsx";
 import { writeLink } from "../link-hash.js";
 
+// DASH has two-letter language codes and the progressive files three-letter ones,
+// but links should work for both.
+export function sameLanguage(a, b) {
+  const normalize = (code) => {
+    try {
+      return new Intl.Locale(code).language;
+    } catch {
+      return null; // links can contain anything
+    }
+  };
+  return !!a && !!b && normalize(a) === normalize(b);
+}
+
 // Applies the time and subtitles of the link the page was opened with, and keeps
 // the address bar up to date with the current state. The language is only added
 // if it is not the default one.

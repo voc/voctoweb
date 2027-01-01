@@ -13,7 +13,8 @@ import { VideoSkin } from "@/components/videojs/video/skin";
 import { readLink } from "../link-hash.js";
 import { AppearanceContext, useAppearance } from "./appearance.jsx";
 import { setupCdnFallback } from "./cdn-fallback.js";
-import { DeepLinks } from "./deep-links.js";
+import { withSupportedDash } from "./dash-support.js";
+import { DeepLinks, sameLanguage } from "./deep-links.js";
 import { playableFiles, selectFiles } from "./file-menus.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
@@ -76,7 +77,6 @@ function DashVideo({ config, language, onMenus }) {
   }, []);
 
   useEffect(() => {
-    // TODO: fall back to the progressive files where Shaka is not supported
     if (!adapter?.engine) return;
     return setupShakaMenus(adapter.engine, onMenus);
   }, [adapter, onMenus]);
@@ -110,7 +110,10 @@ function useReload(files) {
 }
 
 function ProgressiveVideo({ config, language, onMenus }) {
-  const [wanted, setWanted] = useState({ audio: language });
+  const [wanted, setWanted] = useState(() => ({
+    audio: config.sources.find((s) => sameLanguage(s.language, language))
+      ?.language,
+  }));
   const playable = useMemo(
     () => playableFiles(config.sources),
     [config.sources],
@@ -140,7 +143,8 @@ function ProgressiveVideo({ config, language, onMenus }) {
   );
 }
 
-export function Player({ config: originalConfig }) {
+export function Player({ config: serverConfig }) {
+  const [originalConfig] = useState(() => withSupportedDash(serverConfig));
   const [link] = useState(readLink);
   const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
