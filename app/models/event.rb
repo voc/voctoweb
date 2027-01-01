@@ -4,6 +4,7 @@ class Event < ApplicationRecord
   include ElasticsearchEvent
   include FeedRecordingSelection
   include EventPresentation
+  include EventLanguages
 
   MAX_PROMOTED = 10
 

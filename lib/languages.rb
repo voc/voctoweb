@@ -234,6 +234,11 @@ class Languages
       LANGUAGES.keys
     end
 
+    # languages a viewer can choose, without the 'orig' placeholder
+    def selectable
+      all - ['orig']
+    end
+
     def to_iso_639_1(lang)
       LANGUAGES[lang].nil? ? lang : LANGUAGES[lang][0]
     end

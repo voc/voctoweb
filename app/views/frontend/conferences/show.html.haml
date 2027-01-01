@@ -30,15 +30,20 @@
       .link
         %a{ href: @conference.link }= @conference.link
 
+    - if @languages.size > 1 || @language
+      = render partial: 'language_filter'
+
     #sorting.btn-group.btn-group-sm.btn-group-justified
       - %w{name duration date view_count}.each do |sorting|
         - if @sorting == sorting
-          %a.btn.btn-primary.active{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting) }= sorting.gsub(/_/, ' ')
+          %a.btn.btn-primary.active{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting, lang: @language, via: (@via if @language)) }= sorting.gsub(/_/, ' ')
         - else
-          %a.btn.btn-primary{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting) }= sorting.gsub(/_/, ' ')
+          %a.btn.btn-primary{ href: conference_path(acronym: @conference.acronym, tag: @tag, sort: sorting, lang: @language, via: (@via if @language)) }= sorting.gsub(/_/, ' ')
 
   - if @events.present?
     .event-previews
       - @events.each do |event|
         - if event.release_date or event.relive_present?
           = render event
+  - elsif @language
+    %p.no-events No talks match this language filter.

@@ -33,9 +33,11 @@ class Recording < ApplicationRecord
   after_save { conference.update_downloaded_count! }
   after_save { update_event_downloaded_count }
   after_save { update_event_duration if saved_change_to_length? }
+  after_save { update_event_languages }
   after_save { event.touch }
   after_destroy { conference.update_downloaded_count! }
   after_destroy { update_event_downloaded_count }
+  after_destroy { event.update_languages! }
   after_destroy { event.touch }
   before_save { trim_paths }
 
@@ -212,6 +214,12 @@ class Recording < ApplicationRecord
 
   def update_event_duration
     event.update duration: event.duration_from_recordings
+  end
+
+  def update_event_languages
+    event.update_languages!
+    # recording was moved to another event
+    Event.find_by(id: event_id_before_last_save)&.update_languages! if saved_change_to_event_id?
   end
 
   def trim_paths
