@@ -4,6 +4,7 @@ import { MenuChevron } from "@/components/videojs/ui/menu-chevron";
 import { RadioItem } from "@/components/videojs/ui/radio-item";
 
 // Parameters for the menus by name: { options: [{ value, label }], value, onSelect }
+// Audio options also have a language, which is used for links.
 export const MenusContext = createContext({});
 
 // Single-choice submenu of the settings menu. It only renders what it is given

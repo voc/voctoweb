@@ -16,13 +16,12 @@ const AXES = {
   audio: (t) => ({
     value: `${t.language}|${t.label ?? ""}`,
     label: t.label || t.language,
+    language: t.language,
   }),
 };
 
 function optionsFor(axis, tracks) {
-  return [
-    ...new Map(tracks.map(AXES[axis]).map((o) => [o.value, o])).values(),
-  ];
+  return [...new Map(tracks.map(AXES[axis]).map((o) => [o.value, o])).values()];
 }
 
 // Calls onMenus({ quality, source, audio }) with the parameters for each

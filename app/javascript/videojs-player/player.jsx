@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useMedia } from "@videojs/react";
 import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
 import { readLink } from "../link-hash.js";
 import { AppearanceContext, useAppearance } from "./appearance.jsx";
 import { setupCdnFallback } from "./cdn-fallback.js";
-import { DeepLinks, preferLanguage } from "./deep-links.js";
+import { DeepLinks } from "./deep-links.js";
+import { playableFiles, selectFiles } from "./file-menus.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
@@ -46,14 +55,16 @@ function useMirroredConfig(config) {
   return resolved;
 }
 
-function DashVideo({ config, onMenus }) {
+function DashVideo({ config, language, onMenus }) {
   const [adapter, setAdapter] = useState(null);
   const [source] = useState({
     src: config.dash,
     engine: {
       shaka: {
         preferredVideo: [{ role: "main" }],
-        preferredAudio: config.languages.map((language) => ({ language })),
+        preferredAudio: [language, config.language]
+          .filter(Boolean)
+          .map((language) => ({ language })),
       },
     },
   });
@@ -82,10 +93,46 @@ function DashVideo({ config, onMenus }) {
   );
 }
 
-function ProgressiveVideo({ config }) {
+// Browsers only look at new <source> elements when told to, and then start over.
+function useReload(files) {
+  const media = useMedia();
+  const loaded = useRef(files[0].src);
+
+  useLayoutEffect(() => {
+    if (!media || loaded.current === files[0].src) return;
+    loaded.current = files[0].src;
+    const { currentTime, playbackRate, paused } = media;
+    media.load();
+    media.currentTime = currentTime;
+    media.playbackRate = playbackRate;
+    if (!paused) media.play().catch(() => {}); // e.g. switched again meanwhile
+  }, [media, files]);
+}
+
+function ProgressiveVideo({ config, language, onMenus }) {
+  const [wanted, setWanted] = useState({ audio: language });
+  const playable = useMemo(
+    () => playableFiles(config.sources),
+    [config.sources],
+  );
+  const { files, menus } = useMemo(
+    () => selectFiles(playable, wanted),
+    [playable, wanted],
+  );
+  useReload(files);
+
+  useEffect(() => {
+    const withHandlers = {};
+    for (const axis in menus) {
+      const onSelect = (value) => setWanted((w) => ({ ...w, [axis]: value }));
+      withHandlers[axis] = { ...menus[axis], onSelect };
+    }
+    onMenus(withHandlers);
+  }, [menus, onMenus]);
+
   return (
     <Video playsInline crossOrigin="anonymous" preload="metadata">
-      {config.sources.map(({ src, type }) => (
+      {files.map(({ src, type }) => (
         <source key={src} src={src} type={type} />
       ))}
       <SubtitleTracks subtitles={config.subtitles} />
@@ -95,14 +142,11 @@ function ProgressiveVideo({ config }) {
 
 export function Player({ config: originalConfig }) {
   const [link] = useState(readLink);
-  const [linkedConfig] = useState(() =>
-    preferLanguage(originalConfig, link.language),
-  );
-  const config = useMirroredConfig(linkedConfig);
+  const config = useMirroredConfig(originalConfig);
   const [menus, setMenus] = useState({});
   const appearance = useAppearance();
-  const { dash, sources, languages, thumbnails, timeline } = originalConfig;
-  const defaultLanguage = dash ? languages[0] : sources[0]?.language;
+  const { dash, sources, language, thumbnails, timeline } = originalConfig;
+  const defaultLanguage = dash ? language : sources[0]?.language;
   // It would cover the linked frame
   const poster = link.time === null ? originalConfig.poster : null;
   return (
@@ -113,17 +157,25 @@ export function Player({ config: originalConfig }) {
             data-ui-scale={appearance.scale}
             {...timelineProps(appearance.timelens && timeline)}
           >
-            {config?.dash && <DashVideo config={config} onMenus={setMenus} />}
-            {config && !config.dash && <ProgressiveVideo config={config} />}
+            {config?.dash && (
+              <DashVideo
+                config={config}
+                language={link.language}
+                onMenus={setMenus}
+              />
+            )}
+            {config && !config.dash && (
+              <ProgressiveVideo
+                config={config}
+                language={link.language}
+                onMenus={setMenus}
+              />
+            )}
           </VideoSkin>
           {thumbnails && <Timelens src={thumbnails} />}
           {config && <ViewCounter config={config} />}
           {config && (
-            <DeepLinks
-              link={link}
-              config={config}
-              defaultLanguage={defaultLanguage}
-            />
+            <DeepLinks link={link} defaultLanguage={defaultLanguage} />
           )}
         </VideoPlayer>
       </MenusContext>
