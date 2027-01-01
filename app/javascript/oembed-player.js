@@ -6,7 +6,6 @@
 
 import './vendor/jquery-global';
 
-import './replacehash';
 import './mirrorbrain-fix';
 import './subtitle-loader';
 import './player-deeplinks';

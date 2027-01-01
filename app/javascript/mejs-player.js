@@ -1,3 +1,5 @@
+import { readLink, writeLink } from './link-hash';
+
 /*
  * Shared mediaelement setup for the 3 different players that use it (video, audio, playlist).
  * Holds the mediaelement-specific bits the partials would otherwise duplicate.
@@ -139,8 +141,7 @@ class MejsPlayer {
    * @param defaultLang 
    */
   static wireDeepLinks(player, media, node, defaultLang) {
-    let stamp = PlayerDeepLinks.param('t'); // cleared after the first seek
-    const srt = PlayerDeepLinks.param('s');
+    let { time, subtitles: srt } = readLink(); // time is cleared after the first seek
 
     // #s= picks a subtitle track (empty value = first available)
     if (srt !== null) {
@@ -152,11 +153,11 @@ class MejsPlayer {
     }
 
     // #t= seeks once the media is ready, first time only
-    if (stamp) {
+    if (time !== null) {
       media.addEventListener('canplay', function () {
-        if (stamp !== null) {
-          media.currentTime = parseFloat(stamp);
-          stamp = null;
+        if (time !== null) {
+          media.currentTime = time;
+          time = null;
         }
       });
     }
@@ -164,7 +165,8 @@ class MejsPlayer {
     // Keep the hash pointing at the current position (and language, once it's
     // been changed from the default).
     function updateHash() {
-      window.location.replaceHash(PlayerDeepLinks.buildHash(node, media, srt, defaultLang));
+      const lang = PlayerDeepLinks.currentLang(node, media);
+      writeLink({ media: media, language: lang === defaultLang ? null : lang, subtitles: srt });
     }
     media.addEventListener('pause', updateHash);
     media.addEventListener('seeked', updateHash);

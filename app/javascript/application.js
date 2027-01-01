@@ -5,7 +5,6 @@
 
 import './vendor/jquery-global';
 
-import './replacehash';
 import 'jquery-ujs';
 import 'bootstrap-sass/assets/javascripts/bootstrap';
 // turbolinks' UMD auto-start check does `window.Turbolinks === <module>`, but
