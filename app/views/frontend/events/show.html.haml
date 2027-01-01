@@ -143,7 +143,10 @@
               = truncate(@event.doi, length: 20, separator: ' ', omission: '…')
 
       - if @conference.global_event_notes.present?
-        .alert.alert-info.event-notes.conference--global-event-notes
+        -# the version changes with the text, so edited notes show up again after being dismissed
+        .alert.alert-info.alert-dismissible.event-notes.conference--global-event-notes{data: { notice_key: @conference.acronym, notice_version: Digest::SHA256.hexdigest(@conference.global_event_notes).first(16) }}
+          %button.close.script-only{type: 'button', 'aria-label' => 'Dismiss notice', data: { dismiss: 'alert' }}
+            %span{'aria-hidden' => 'true'} ×
           %span.icon.icon-info-circle
           = @conference.global_event_notes
 

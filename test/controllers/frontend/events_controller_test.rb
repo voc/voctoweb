@@ -19,6 +19,21 @@ module Frontend
       assert_response :success
     end
 
+    test 'should render global event notes as dismissible notice' do
+      @conference.update!(global_event_notes: 'first notes')
+      get :show, params: { slug: 'abc' }
+      assert_response :success
+      assert_select ".conference--global-event-notes[data-notice-key='#{@conference.acronym}']", /first notes/ do
+        assert_select 'button.close[data-dismiss=alert]'
+      end
+      version = css_select('.conference--global-event-notes').first['data-notice-version']
+      assert version.present?
+
+      @conference.update!(global_event_notes: 'changed notes')
+      get :show, params: { slug: 'abc' }
+      assert_not_equal version, css_select('.conference--global-event-notes').first['data-notice-version']
+    end
+
     test 'should get oembed' do
       get :oembed, params: { slug: 'abc' }
       assert_response :success

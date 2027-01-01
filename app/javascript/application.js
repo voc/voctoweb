@@ -21,6 +21,7 @@ import './vendor/jquery.bxslider';
 import './slider';
 import './theme';
 import './feed_toggle';
+import './dismissible-notice';
 import './mastodon-share';
 
 import './mirrorbrain-fix';
