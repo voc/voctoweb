@@ -1,0 +1,164 @@
+/* Above the video and its play button, below the control bar */
+.postroll-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--media-spacing) * 3);
+  /* Leaves room for the buttons at the top on phones, and for the control bar */
+  padding: calc(var(--media-spacing) * 4) calc(var(--media-spacing) * 6)
+    calc(var(--media-spacing) * 18);
+  border-radius: inherit;
+  background: rgb(0 0 0 / 85%);
+  color: #fff;
+}
+
+/* The control bar has a play button as well */
+.video-skin:has(.postroll-overlay) .video-controls-center {
+  display: none;
+}
+
+.postroll-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.postroll-header .media-button {
+  width: auto;
+  padding-inline: calc(var(--media-spacing) * 3);
+  font-size: 0.8em;
+}
+
+.postroll-talks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--media-spacing) * 4);
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.postroll-talk {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--media-spacing) * 2);
+}
+
+/* Has to win against the link colors of the site */
+.videojs-player .postroll-talk:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.postroll-talk:is(:hover, :focus-visible) .postroll-title {
+  text-decoration: underline;
+}
+
+.postroll-talk:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+}
+
+.postroll-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--media-spacing) * 2);
+  background: rgb(255 255 255 / 10%);
+  overflow: hidden;
+}
+
+.postroll-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postroll-duration {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 calc(var(--media-spacing) * 1.5);
+  background: rgb(0 0 0 / 75%);
+  font-size: 0.85em;
+}
+
+.postroll-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.postroll-title,
+.postroll-persons {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.postroll-title {
+  font-weight: 600;
+}
+
+.postroll-persons {
+  -webkit-line-clamp: 1;
+  opacity: 0.7;
+}
+
+/* A compact list on phones */
+@container media-root (width < 32rem) {
+  .postroll-overlay {
+    gap: var(--media-spacing);
+    padding: var(--media-spacing) calc(var(--media-spacing) * 3)
+      calc(var(--media-spacing) * 12);
+  }
+
+  /* On the left and as high as the buttons at the top right */
+  .postroll-header {
+    flex: none;
+    justify-content: flex-start;
+    gap: calc(var(--media-spacing) * 2);
+    height: calc(var(--media-spacing) * 11);
+    font-size: 1em;
+  }
+
+  .postroll-talks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--media-spacing);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .postroll-talk {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .postroll-thumb {
+    flex: none;
+    width: calc(var(--media-spacing) * 16);
+    border-radius: var(--media-spacing);
+  }
+
+  .postroll-duration {
+    display: none;
+  }
+
+  .postroll-text {
+    line-height: 1.25;
+  }
+
+  .postroll-title {
+    -webkit-line-clamp: 1;
+  }
+}

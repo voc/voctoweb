@@ -13,6 +13,7 @@
     end,
     language: Languages.to_iso_639_1(original_language),
     poster: event.poster_url,
+    postroll: postroll_path(slug: event.slug),
     subtitles: event.subtitles.reject { |t| t.state == 'todo' && t.mime_type == 'text/vtt' }.map do |t|
       { src: t.cors_url, language: t.language_iso_639_1, label: [t.language_label, ("(#{t.state})" unless t.state == 'complete')].compact.join(' '), srt: t.mime_type == 'application/x-subrip' }
     end,

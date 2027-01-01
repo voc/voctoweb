@@ -19,6 +19,7 @@ import { DeepLinks, sameLanguage } from "./deep-links.js";
 import { playableFiles, selectFiles } from "./file-menus.js";
 import { forcedMirror, resolveOnMirror } from "./mirror.js";
 import { MenusContext } from "./option-menu.jsx";
+import { Postroll } from "./postroll.jsx";
 import { setupShakaMenus } from "./shaka-menus.js";
 import { SubtitleTracks } from "./subtitles.jsx";
 import { Timelens, timelineProps } from "./timelens.js";
@@ -177,6 +178,7 @@ export function Player({ config: serverConfig }) {
                 onMenus={setMenus}
               />
             )}
+            <Postroll src={originalConfig.postroll} />
           </VideoSkin>
           {thumbnails && <Timelens src={thumbnails} />}
           {config && <ViewCounter config={config} />}

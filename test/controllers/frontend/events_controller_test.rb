@@ -31,5 +31,14 @@ module Frontend
       get :postroll, params: { slug: 'abc' }
       assert_response :success
     end
+
+    test 'should get postroll as json' do
+      other_event = create :event, conference: @conference, slug: 'efg'
+      get :postroll, params: { slug: 'abc', format: 'json' }
+      assert_response :success
+      talks = JSON.parse(response.body)
+      assert_equal([other_event.title], talks.map { |talk| talk['title'] })
+      assert_equal(['/v/efg'], talks.map { |talk| talk['url'] })
+    end
   end
 end

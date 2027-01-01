@@ -24,7 +24,10 @@ module Frontend
     def postroll
       # Small conferences start over and may include the talk itself
       @events = related_events(3) - [@event]
-      render layout: false
+      respond_to do |format|
+        format.html { render layout: false }
+        format.json { render json: @events.map { |event| postroll_json(event) } }
+      end
     end
 
     # videoplayer suitable for embedding in an iframe
@@ -41,6 +44,16 @@ module Frontend
       return Event.find(@event.related_event_ids(n)) if @event.metadata.is_a?(Hash) and @event.metadata['related'].present?
 
       @event.next_from_conference(n)
+    end
+
+    def postroll_json(event)
+      {
+        title: event.title,
+        url: event_path(slug: event.slug),
+        thumb: event.thumb_url,
+        persons: event.persons,
+        duration: event.duration
+      }
     end
 
     def load_event
