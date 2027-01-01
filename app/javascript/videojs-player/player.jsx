@@ -11,6 +11,7 @@ import { Video, VideoPlayer } from "@videojs/react/video";
 import { ShakaVideo } from "@videojs/react/media/shaka-video";
 import { VideoSkin } from "@/components/videojs/video/skin";
 import { readLink } from "../link-hash.js";
+import { setupMediaSession } from "../media-session.js";
 import { AppearanceContext, useAppearance } from "./appearance.jsx";
 import { setupCdnFallback } from "./cdn-fallback.js";
 import { withSupportedDash } from "./dash-support.js";
@@ -147,6 +148,7 @@ export function Player({ config: serverConfig }) {
   const [originalConfig] = useState(() => withSupportedDash(serverConfig));
   const [link] = useState(readLink);
   const config = useMirroredConfig(originalConfig);
+  useEffect(setupMediaSession, []);
   const [menus, setMenus] = useState({});
   const appearance = useAppearance();
   const { dash, sources, language, thumbnails, timeline } = originalConfig;

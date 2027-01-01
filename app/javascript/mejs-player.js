@@ -1,4 +1,5 @@
 import { readLink, writeLink } from './link-hash';
+import { setupMediaSession } from './media-session';
 
 /*
  * Shared mediaelement setup for the 3 different players that use it (video, audio, playlist).
@@ -79,23 +80,7 @@ class MejsPlayer {
     MejsPlayer.countViews(media, node);
     MejsPlayer.fixFullscreenExitResize();
     MejsPlayer.hideIdleCursor(player);
-    MejsPlayer.setupMediaSession();
-  }
-
-  /**
-   * Set the MediaSession metadata so OS media controls such as MPRIS can show some nicer info than only the page title
-   */
-  static setupMediaSession() {
-    const jsonLd = document.querySelector('script[type="application/ld+json"]');
-    if (!jsonLd || !('mediaSession' in navigator)) { return; }
-
-    const metadata = JSON.parse(jsonLd.textContent);
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: metadata.name,
-      artist: (metadata.author || []).map(function (author) { return author.name; }).join(', '),
-      album: metadata.recordedAt.name,
-      artwork: metadata.thumbnailUrl ? [{ src: metadata.thumbnailUrl }] : []
-    });
+    setupMediaSession();
   }
 
   /**
