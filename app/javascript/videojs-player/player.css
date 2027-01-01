@@ -4,6 +4,11 @@
   height: 100%;
 }
 
+/* The corners are part of the video */
+.videojs-player .video-skin {
+  --media-border-radius: 0;
+}
+
 /* Undo Bootstrap's styles, the skin uses <output> for the seekbar time. */
 .videojs-player output {
   padding-top: 0;
