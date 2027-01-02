@@ -13,18 +13,23 @@ html {
 }
 
 // voctocat artwork — overrides the inline SVG icons that 7.x uses for the
-// big play overlay and the loading spinner
+// big play overlay and the loading spinner.
+//
+// Conferences can set their own play button in their custom CSS:
+//   :root { --play-button-image: url('https://...'); }
+// The image is a 100x200 sprite, with the pause version above the play version.
+// Older ones override .mejs__overlay-button, so don't use !important there.
 .mejs__overlay-button {
-  background: url('bigplay.svg') no-repeat !important;
-  height: 100px !important;
-  width: 100px !important;
+  background: var(--play-button-image, url('bigplay.svg')) no-repeat;
+  height: 100px;
+  width: 100px;
 }
 .mejs__overlay-button svg {
   display: none !important;
 }
 .mejs__overlay:hover > .mejs__overlay-button,
 .mejs__overlay:hover .mejs__overlay-button {
-  background-position: 0 -100px !important;
+  background-position: 0 -100px;
 }
 
 .mejs__overlay-loading,
