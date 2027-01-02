@@ -22,7 +22,8 @@ module Frontend
     end
 
     def postroll
-      @events = related_events(3)
+      # Small conferences start over and may include the talk itself
+      @events = related_events(3) - [@event]
       render layout: false
     end
 
