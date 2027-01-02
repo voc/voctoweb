@@ -34,7 +34,6 @@ class RecordingViewTest < ActiveSupport::TestCase
 
     event = @r1.reload.event
     metadata = {'related' => {
-      '123' => 2,
       @r2.event.id.to_s => 3,
       @r3.event_id.to_s => 3
     }}
