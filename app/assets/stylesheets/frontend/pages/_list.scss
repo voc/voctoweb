@@ -7,6 +7,10 @@ body.page-list {
     .conference-title-container {
       display: flex;
       gap: 1em;
+
+      @media #{$xs-or-smaller} {
+        flex-wrap: wrap;
+      }
     }
 
     .logo {
@@ -30,6 +34,40 @@ body.page-list {
     #sorting {
       margin: $padding-large-vertical 0;
       float: right;
+    }
+  }
+
+  .language-filter {
+    clear: both;
+    margin: $padding-large-vertical 0;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: $padding-small-vertical;
+      margin: 0 0 $padding-small-vertical;
+    }
+
+    li {
+      padding: 0;
+
+      &:first-child {
+        min-width: 7em;
+      }
+    }
+
+    .btn-default {
+      background-color: var(--surface-100);
+      border-color: var(--surface-100);
+
+      &:hover, &:focus {
+        background-color: var(--surface-200);
+      }
+    }
+
+    .digits {
+      opacity: .7;
     }
   }
 
